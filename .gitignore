@@ -1,0 +1,34 @@
+# Node
+node_modules/
+.pnpm-store/
+
+# Nuxt
+.nuxt/
+.output/
+.data/
+dist/
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Coverage and logs
+coverage/
+*.log
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Environment files (examples are committed)
+.env
+.env.*
+!.env.example
+
+# Local media storage
+/storage/
