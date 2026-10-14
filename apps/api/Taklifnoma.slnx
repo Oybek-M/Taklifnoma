@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Taklifnoma.Api/Taklifnoma.Api.csproj" />
+    <Project Path="src/Taklifnoma.Application/Taklifnoma.Application.csproj" />
+    <Project Path="src/Taklifnoma.Domain/Taklifnoma.Domain.csproj" />
+    <Project Path="src/Taklifnoma.Infrastructure/Taklifnoma.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Taklifnoma.Api.Tests/Taklifnoma.Api.Tests.csproj" />
+  </Folder>
+</Solution>

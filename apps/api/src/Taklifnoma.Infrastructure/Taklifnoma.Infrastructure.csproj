@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <ProjectReference Include="..\Taklifnoma.Application\Taklifnoma.Application.csproj" />
+        <ProjectReference Include="..\Taklifnoma.Domain\Taklifnoma.Domain.csproj" />
+    </ItemGroup>
+
+</Project>
