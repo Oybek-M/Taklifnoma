@@ -1,5 +1,7 @@
 # Taklifnoma
 
+[![CI](https://github.com/Oybek-M/Taklifnoma/actions/workflows/ci.yml/badge.svg)](https://github.com/Oybek-M/Taklifnoma/actions/workflows/ci.yml)
+
 Taklifnoma — an invitation builder for weddings and celebrations.
 
 ## Repository layout
