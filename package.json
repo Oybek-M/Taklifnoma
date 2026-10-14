@@ -1,0 +1,16 @@
+{
+  "name": "taklifnoma",
+  "private": true,
+  "packageManager": "pnpm@12.11.2",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev:public": "pnpm --filter @taklifnoma/public dev",
+    "dev:studio": "pnpm --filter @taklifnoma/studio dev",
+    "build": "pnpm -r --if-present build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test"
+  }
+}

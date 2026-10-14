@@ -1,0 +1,8 @@
+packages:
+  - apps/public
+  - apps/studio
+  - packages/*
+allowBuilds:
+  esbuild: false
+  unrs-resolver: false
+  vue-demi: false
