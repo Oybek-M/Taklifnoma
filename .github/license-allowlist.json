@@ -1,0 +1,31 @@
+{
+  "allowed": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "0BSD",
+    "Unlicense",
+    "CC0-1.0",
+    "BlueOak-1.0.0",
+    "OFL-1.1",
+    "CC-BY-4.0",
+    "CC-BY-3.0",
+    "Python-2.0"
+  ],
+  "exceptions": {
+    "lightningcss": {
+      "license": "MPL-2.0",
+      "reason": "Build-time CSS tool used by Tailwind 4 and Nuxt. Used unmodified and not shipped in output."
+    },
+    "lightningcss-*": {
+      "license": "MPL-2.0",
+      "reason": "Build-time platform binaries for lightningcss."
+    },
+    "vaul-vue": {
+      "license": "Unknown",
+      "reason": "License metadata missing in npm package; upstream repository is MIT. Transitive dependency of @nuxt/ui."
+    }
+  }
+}

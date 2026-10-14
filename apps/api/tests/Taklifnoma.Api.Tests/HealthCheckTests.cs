@@ -10,9 +10,9 @@ public class HealthCheckTests(WebApplicationFactory<Program> factory) : IClassFi
     {
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync("/health/live");
+        using var response = await client.GetAsync("/health/live", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("Healthy", await response.Content.ReadAsStringAsync());
+        Assert.Equal("Healthy", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 }
