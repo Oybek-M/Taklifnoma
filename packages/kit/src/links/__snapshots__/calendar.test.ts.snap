@@ -1,0 +1,31 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Calendar Links and ICS > buildIcs > matches golden document snapshot 1`] = `
+"BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Taklifnoma//Invitation//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:Asia/Tashkent
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0500
+TZOFFSETTO:+0500
+TZNAME:+05
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:snap-1-nahor@taklifnoma
+DTSTAMP:20251025T134640Z
+SEQUENCE:0
+DTSTART;TZID=Asia/Tashkent:20261025T070000
+DTEND;TZID=Asia/Tashkent:20261025T090000
+SUMMARY:Nahor oshi — Anvar va Laylo nikoh to'yi
+LOCATION:Mumtoz to'yxonasi\\, Chilonzor tumani\\, Bunyodkor shoh ko'chasi\\, 1
+ -uy
+GEO:41.2858;69.2036
+END:VEVENT
+END:VCALENDAR
+"
+`;
