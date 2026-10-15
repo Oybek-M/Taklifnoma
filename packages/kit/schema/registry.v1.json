@@ -1,0 +1,21 @@
+{
+  "fonts": [
+    "cormorant-garamond",
+    "eb-garamond",
+    "inter",
+    "lora",
+    "montserrat",
+    "noto-sans",
+    "noto-serif"
+  ],
+  "presets": [
+    "anor",
+    "oltin-islimi",
+    "rishton-zangori",
+    "zamonaviy"
+  ],
+  "ornaments": [
+    "girih-1",
+    "islimi-1"
+  ]
+}
