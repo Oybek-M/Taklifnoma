@@ -1,0 +1,96 @@
+{
+  "expect": [
+    "DOC_SCHEMA"
+  ],
+  "doc": {
+    "schemaVersion": 1,
+    "kind": "wedding",
+    "locales": [
+      "uz-Latn"
+    ],
+    "defaultLocale": "uz-Latn",
+    "event": {
+      "title": {
+        "uz-Latn": "Olim va Fotima nikoh to'yi"
+      },
+      "timeZone": "Asia/Tashkent",
+      "people": [
+        {
+          "role": "groom",
+          "name": {
+            "uz-Latn": "Olim"
+          }
+        },
+        {
+          "role": "bride",
+          "name": {
+            "uz-Latn": "Fotima"
+          }
+        }
+      ],
+      "parts": [
+        {
+          "id": "tuy",
+          "kind": "kechki_tuy",
+          "label": {
+            "uz-Latn": "To'y oqshomi"
+          },
+          "start": "2026-10-25T18:00:00+05:00",
+          "venue": {
+            "name": {
+              "uz-Latn": "Yulduz restorani"
+            },
+            "address": {
+              "uz-Latn": "Namuna ko'chasi, 12-uy"
+            }
+          }
+        }
+      ],
+      "rsvp": {
+        "enabled": false,
+        "maxParty": 2,
+        "perPart": false,
+        "askPhone": false
+      }
+    },
+    "theme": {
+      "preset": "classic-gold",
+      "colors": {
+        "bg": "#ffffff",
+        "surface": "#f8f9fa",
+        "text": "#1a1a1a",
+        "muted": "#6c757d",
+        "primary": "#d4af37",
+        "onPrimary": "#ffffff"
+      },
+      "fonts": {
+        "display": "playfair",
+        "body": "inter"
+      },
+      "scale": {
+        "type": "md",
+        "space": "md",
+        "radius": "md"
+      },
+      "motion": "gentle"
+    },
+    "cover": {
+      "style": "simple",
+      "showGuestName": false
+    },
+    "sections": [
+      {
+        "id": "s-hero",
+        "type": "hero",
+        "variant": "unsupported-variant",
+        "visible": true,
+        "props": {
+          "title": {
+            "uz-Latn": "Taklif etamiz"
+          },
+          "showDate": true
+        }
+      }
+    ]
+  }
+}

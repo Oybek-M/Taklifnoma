@@ -1,0 +1,4190 @@
+{
+  "$id": "urn:taklifnoma:invitation-document:v1",
+  "title": "InvitationDocument",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "wedding",
+        "fotiha",
+        "beshik_tuy",
+        "sunnat_tuy",
+        "muchal",
+        "yubiley",
+        "birthday",
+        "custom"
+      ]
+    },
+    "locales": {
+      "minItems": 1,
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "uz-Latn",
+          "uz-Cyrl",
+          "ru",
+          "en"
+        ]
+      }
+    },
+    "defaultLocale": {
+      "type": "string",
+      "enum": [
+        "uz-Latn",
+        "uz-Cyrl",
+        "ru",
+        "en"
+      ]
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "object",
+          "properties": {
+            "uz-Latn": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "uz-Cyrl": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "ru": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "en": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "additionalProperties": false
+        },
+        "timeZone": {
+          "type": "string",
+          "const": "Asia/Tashkent"
+        },
+        "people": {
+          "minItems": 1,
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string",
+                "enum": [
+                  "groom",
+                  "bride",
+                  "celebrant",
+                  "child",
+                  "other"
+                ]
+              },
+              "name": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "uz-Cyrl": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "ru": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "en": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "role",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "hosts": {
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "side": {
+                "type": "string",
+                "enum": [
+                  "groom",
+                  "bride",
+                  "host"
+                ]
+              },
+              "label": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "uz-Cyrl": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "ru": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "en": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "additionalProperties": false
+              },
+              "members": {
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "uz-Latn": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "uz-Cyrl": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "ru": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "en": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "side",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "parts": {
+          "minItems": 1,
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,23}$"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "nahor_oshi",
+                  "nikoh",
+                  "kechki_tuy",
+                  "qiz_oshi",
+                  "fotiha",
+                  "kelin_salom",
+                  "other"
+                ]
+              },
+              "label": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "uz-Cyrl": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "ru": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "en": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "additionalProperties": false
+              },
+              "start": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "end": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "venue": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "address": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 1000
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "landmark": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 1000
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "geo": {
+                    "type": "object",
+                    "properties": {
+                      "lat": {
+                        "type": "number",
+                        "minimum": -90,
+                        "maximum": 90
+                      },
+                      "lon": {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180
+                      }
+                    },
+                    "required": [
+                      "lat",
+                      "lon"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "links": {
+                    "type": "object",
+                    "properties": {
+                      "yandex": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "pattern": "^https:\\/\\/\\S+$"
+                      },
+                      "google": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "pattern": "^https:\\/\\/\\S+$"
+                      },
+                      "twogis": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "pattern": "^https:\\/\\/\\S+$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "phone": {
+                    "type": "string",
+                    "pattern": "^\\+[1-9][0-9]{6,14}$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "address"
+                ],
+                "additionalProperties": false
+              },
+              "note": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "uz-Cyrl": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "en": {
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "label",
+              "start",
+              "venue"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "contacts": {
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "uz-Cyrl": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "ru": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "en": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "additionalProperties": false
+              },
+              "phone": {
+                "type": "string",
+                "pattern": "^\\+[1-9][0-9]{6,14}$"
+              },
+              "telegram": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_]{5,32}$"
+              }
+            },
+            "required": [
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rsvp": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "deadline": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            "maxParty": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "perPart": {
+              "type": "boolean"
+            },
+            "askPhone": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "enabled",
+            "maxParty",
+            "perPart",
+            "askPhone"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "title",
+        "timeZone",
+        "people",
+        "parts",
+        "rsvp"
+      ],
+      "additionalProperties": false
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,23}$"
+        },
+        "colors": {
+          "type": "object",
+          "properties": {
+            "bg": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "surface": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "text": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "muted": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "primary": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "onPrimary": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          },
+          "required": [
+            "bg",
+            "surface",
+            "text",
+            "muted",
+            "primary",
+            "onPrimary"
+          ],
+          "additionalProperties": false
+        },
+        "fonts": {
+          "type": "object",
+          "properties": {
+            "display": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,23}$"
+            },
+            "body": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,23}$"
+            },
+            "script": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,23}$"
+            }
+          },
+          "required": [
+            "display",
+            "body"
+          ],
+          "additionalProperties": false
+        },
+        "scale": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "sm",
+                "md",
+                "lg"
+              ]
+            },
+            "space": {
+              "type": "string",
+              "enum": [
+                "sm",
+                "md",
+                "lg"
+              ]
+            },
+            "radius": {
+              "type": "string",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "space",
+            "radius"
+          ],
+          "additionalProperties": false
+        },
+        "motion": {
+          "type": "string",
+          "enum": [
+            "off",
+            "gentle",
+            "lively"
+          ]
+        },
+        "ornament": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,23}$"
+        }
+      },
+      "required": [
+        "preset",
+        "colors",
+        "fonts",
+        "scale",
+        "motion"
+      ],
+      "additionalProperties": false
+    },
+    "cover": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "envelope",
+            "curtain",
+            "simple"
+          ]
+        },
+        "buttonText": {
+          "type": "object",
+          "properties": {
+            "uz-Latn": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "uz-Cyrl": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "ru": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "en": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "additionalProperties": false
+        },
+        "showGuestName": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "style",
+        "showGuestName"
+      ],
+      "additionalProperties": false
+    },
+    "music": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "const": "library"
+            },
+            "trackId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "startAt": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 600
+            },
+            "volume": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "loop": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "source",
+            "trackId",
+            "startAt",
+            "volume",
+            "loop"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "const": "upload"
+            },
+            "assetId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "startAt": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 600
+            },
+            "volume": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "loop": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "source",
+            "assetId",
+            "startAt",
+            "volume",
+            "loop"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "sections": {
+      "maxItems": 40,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,23}$"
+              },
+              "type": {
+                "type": "string",
+                "const": "hero"
+              },
+              "variant": {
+                "type": "string",
+                "enum": [
+                  "photo-arch",
+                  "photo-full",
+                  "text-only"
+                ]
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "photo": {
+                    "type": "object",
+                    "properties": {
+                      "assetId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "focal": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "alt": {
+                        "type": "object",
+                        "properties": {
+                          "uz-Latn": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "uz-Cyrl": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "ru": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "en": {
+                            "type": "string",
+                            "maxLength": 200
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "assetId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "title": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "subtitle": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "partId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                  },
+                  "showDate": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "showDate"
+                ],
+                "additionalProperties": false
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "bg": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "token"
+                          },
+                          "token": {
+                            "type": "string",
+                            "enum": [
+                              "bg",
+                              "surface",
+                              "primary"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "token"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "color"
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "image"
+                          },
+                          "image": {
+                            "type": "object",
+                            "properties": {
+                              "assetId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "focal": {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "alt": {
+                                "type": "object",
+                                "properties": {
+                                  "uz-Latn": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "uz-Cyrl": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "ru": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "en": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "assetId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "overlay": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 0.9
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "image"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "pattern"
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "pattern"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "pad": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "sm",
+                      "md",
+                      "lg",
+                      "xl"
+                    ]
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "center",
+                      "end"
+                    ]
+                  },
+                  "anim": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "fade",
+                      "fade-up",
+                      "zoom"
+                    ]
+                  },
+                  "divider": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "line",
+                      "ornament"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "variant",
+              "visible",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,23}$"
+              },
+              "type": {
+                "type": "string",
+                "const": "bismillah"
+              },
+              "variant": {
+                "type": "string",
+                "enum": [
+                  "calligraphy",
+                  "text"
+                ]
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "showTranslation": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "showTranslation"
+                ],
+                "additionalProperties": false
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "bg": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "token"
+                          },
+                          "token": {
+                            "type": "string",
+                            "enum": [
+                              "bg",
+                              "surface",
+                              "primary"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "token"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "color"
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "image"
+                          },
+                          "image": {
+                            "type": "object",
+                            "properties": {
+                              "assetId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "focal": {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "alt": {
+                                "type": "object",
+                                "properties": {
+                                  "uz-Latn": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "uz-Cyrl": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "ru": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "en": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "assetId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "overlay": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 0.9
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "image"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "pattern"
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "pattern"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "pad": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "sm",
+                      "md",
+                      "lg",
+                      "xl"
+                    ]
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "center",
+                      "end"
+                    ]
+                  },
+                  "anim": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "fade",
+                      "fade-up",
+                      "zoom"
+                    ]
+                  },
+                  "divider": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "line",
+                      "ornament"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "variant",
+              "visible",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,23}$"
+              },
+              "type": {
+                "type": "string",
+                "const": "invitation-text"
+              },
+              "variant": {
+                "type": "string",
+                "enum": [
+                  "classic",
+                  "modern"
+                ]
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "greeting": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "body": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 4000
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 4000
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 4000
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 4000
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "signature": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "body"
+                ],
+                "additionalProperties": false
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "bg": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "token"
+                          },
+                          "token": {
+                            "type": "string",
+                            "enum": [
+                              "bg",
+                              "surface",
+                              "primary"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "token"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "color"
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "image"
+                          },
+                          "image": {
+                            "type": "object",
+                            "properties": {
+                              "assetId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "focal": {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "alt": {
+                                "type": "object",
+                                "properties": {
+                                  "uz-Latn": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "uz-Cyrl": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "ru": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "en": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "assetId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "overlay": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 0.9
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "image"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "pattern"
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "pattern"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "pad": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "sm",
+                      "md",
+                      "lg",
+                      "xl"
+                    ]
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "center",
+                      "end"
+                    ]
+                  },
+                  "anim": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "fade",
+                      "fade-up",
+                      "zoom"
+                    ]
+                  },
+                  "divider": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "line",
+                      "ornament"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "variant",
+              "visible",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,23}$"
+              },
+              "type": {
+                "type": "string",
+                "const": "families"
+              },
+              "variant": {
+                "type": "string",
+                "enum": [
+                  "columns",
+                  "stacked"
+                ]
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "showMembers": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "showMembers"
+                ],
+                "additionalProperties": false
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "bg": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "token"
+                          },
+                          "token": {
+                            "type": "string",
+                            "enum": [
+                              "bg",
+                              "surface",
+                              "primary"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "token"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "color"
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "image"
+                          },
+                          "image": {
+                            "type": "object",
+                            "properties": {
+                              "assetId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "focal": {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "alt": {
+                                "type": "object",
+                                "properties": {
+                                  "uz-Latn": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "uz-Cyrl": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "ru": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "en": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "assetId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "overlay": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 0.9
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "image"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "pattern"
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "pattern"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "pad": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "sm",
+                      "md",
+                      "lg",
+                      "xl"
+                    ]
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "center",
+                      "end"
+                    ]
+                  },
+                  "anim": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "fade",
+                      "fade-up",
+                      "zoom"
+                    ]
+                  },
+                  "divider": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "line",
+                      "ornament"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "variant",
+              "visible",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,23}$"
+              },
+              "type": {
+                "type": "string",
+                "const": "countdown"
+              },
+              "variant": {
+                "type": "string",
+                "enum": [
+                  "boxes",
+                  "inline"
+                ]
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "partId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                  },
+                  "title": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "bg": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "token"
+                          },
+                          "token": {
+                            "type": "string",
+                            "enum": [
+                              "bg",
+                              "surface",
+                              "primary"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "token"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "color"
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "image"
+                          },
+                          "image": {
+                            "type": "object",
+                            "properties": {
+                              "assetId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "focal": {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "alt": {
+                                "type": "object",
+                                "properties": {
+                                  "uz-Latn": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "uz-Cyrl": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "ru": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "en": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "assetId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "overlay": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 0.9
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "image"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "pattern"
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "pattern"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "pad": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "sm",
+                      "md",
+                      "lg",
+                      "xl"
+                    ]
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "center",
+                      "end"
+                    ]
+                  },
+                  "anim": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "fade",
+                      "fade-up",
+                      "zoom"
+                    ]
+                  },
+                  "divider": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "line",
+                      "ornament"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "variant",
+              "visible",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,23}$"
+              },
+              "type": {
+                "type": "string",
+                "const": "program"
+              },
+              "variant": {
+                "type": "string",
+                "enum": [
+                  "timeline",
+                  "cards"
+                ]
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "partIds": {
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                    }
+                  },
+                  "showVenue": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "showVenue"
+                ],
+                "additionalProperties": false
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "bg": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "token"
+                          },
+                          "token": {
+                            "type": "string",
+                            "enum": [
+                              "bg",
+                              "surface",
+                              "primary"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "token"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "color"
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "image"
+                          },
+                          "image": {
+                            "type": "object",
+                            "properties": {
+                              "assetId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "focal": {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "alt": {
+                                "type": "object",
+                                "properties": {
+                                  "uz-Latn": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "uz-Cyrl": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "ru": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "en": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "assetId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "overlay": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 0.9
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "image"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "pattern"
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "pattern"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "pad": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "sm",
+                      "md",
+                      "lg",
+                      "xl"
+                    ]
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "center",
+                      "end"
+                    ]
+                  },
+                  "anim": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "fade",
+                      "fade-up",
+                      "zoom"
+                    ]
+                  },
+                  "divider": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "line",
+                      "ornament"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "variant",
+              "visible",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,23}$"
+              },
+              "type": {
+                "type": "string",
+                "const": "venue"
+              },
+              "variant": {
+                "type": "string",
+                "enum": [
+                  "card",
+                  "split",
+                  "minimal"
+                ]
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "partIds": {
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                    }
+                  },
+                  "showMapButtons": {
+                    "type": "boolean"
+                  },
+                  "showCalendarButton": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "showMapButtons",
+                  "showCalendarButton"
+                ],
+                "additionalProperties": false
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "bg": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "token"
+                          },
+                          "token": {
+                            "type": "string",
+                            "enum": [
+                              "bg",
+                              "surface",
+                              "primary"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "token"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "color"
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "image"
+                          },
+                          "image": {
+                            "type": "object",
+                            "properties": {
+                              "assetId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "focal": {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "alt": {
+                                "type": "object",
+                                "properties": {
+                                  "uz-Latn": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "uz-Cyrl": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "ru": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "en": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "assetId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "overlay": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 0.9
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "image"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "pattern"
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "pattern"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "pad": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "sm",
+                      "md",
+                      "lg",
+                      "xl"
+                    ]
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "center",
+                      "end"
+                    ]
+                  },
+                  "anim": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "fade",
+                      "fade-up",
+                      "zoom"
+                    ]
+                  },
+                  "divider": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "line",
+                      "ornament"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "variant",
+              "visible",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,23}$"
+              },
+              "type": {
+                "type": "string",
+                "const": "gallery"
+              },
+              "variant": {
+                "type": "string",
+                "enum": [
+                  "grid",
+                  "slider"
+                ]
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "images": {
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "assetId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "focal": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "alt": {
+                          "type": "object",
+                          "properties": {
+                            "uz-Latn": {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            "uz-Cyrl": {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            "ru": {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            "en": {
+                              "type": "string",
+                              "maxLength": 200
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "assetId"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "lightbox": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "images",
+                  "lightbox"
+                ],
+                "additionalProperties": false
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "bg": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "token"
+                          },
+                          "token": {
+                            "type": "string",
+                            "enum": [
+                              "bg",
+                              "surface",
+                              "primary"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "token"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "color"
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "image"
+                          },
+                          "image": {
+                            "type": "object",
+                            "properties": {
+                              "assetId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "focal": {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "alt": {
+                                "type": "object",
+                                "properties": {
+                                  "uz-Latn": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "uz-Cyrl": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "ru": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "en": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "assetId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "overlay": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 0.9
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "image"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "pattern"
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "pattern"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "pad": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "sm",
+                      "md",
+                      "lg",
+                      "xl"
+                    ]
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "center",
+                      "end"
+                    ]
+                  },
+                  "anim": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "fade",
+                      "fade-up",
+                      "zoom"
+                    ]
+                  },
+                  "divider": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "line",
+                      "ornament"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "variant",
+              "visible",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,23}$"
+              },
+              "type": {
+                "type": "string",
+                "const": "rsvp"
+              },
+              "variant": {
+                "type": "string",
+                "enum": [
+                  "form"
+                ]
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "note": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 1000
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "bg": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "token"
+                          },
+                          "token": {
+                            "type": "string",
+                            "enum": [
+                              "bg",
+                              "surface",
+                              "primary"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "token"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "color"
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "image"
+                          },
+                          "image": {
+                            "type": "object",
+                            "properties": {
+                              "assetId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "focal": {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "alt": {
+                                "type": "object",
+                                "properties": {
+                                  "uz-Latn": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "uz-Cyrl": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "ru": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "en": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "assetId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "overlay": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 0.9
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "image"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "pattern"
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "pattern"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "pad": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "sm",
+                      "md",
+                      "lg",
+                      "xl"
+                    ]
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "center",
+                      "end"
+                    ]
+                  },
+                  "anim": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "fade",
+                      "fade-up",
+                      "zoom"
+                    ]
+                  },
+                  "divider": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "line",
+                      "ornament"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "variant",
+              "visible",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,23}$"
+              },
+              "type": {
+                "type": "string",
+                "const": "wishes"
+              },
+              "variant": {
+                "type": "string",
+                "enum": [
+                  "wall",
+                  "list"
+                ]
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "moderation": {
+                    "type": "string",
+                    "enum": [
+                      "pre",
+                      "post"
+                    ]
+                  },
+                  "allowPrivate": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "moderation",
+                  "allowPrivate"
+                ],
+                "additionalProperties": false
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "bg": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "token"
+                          },
+                          "token": {
+                            "type": "string",
+                            "enum": [
+                              "bg",
+                              "surface",
+                              "primary"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "token"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "color"
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "image"
+                          },
+                          "image": {
+                            "type": "object",
+                            "properties": {
+                              "assetId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "focal": {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "alt": {
+                                "type": "object",
+                                "properties": {
+                                  "uz-Latn": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "uz-Cyrl": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "ru": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "en": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "assetId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "overlay": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 0.9
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "image"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "pattern"
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "pattern"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "pad": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "sm",
+                      "md",
+                      "lg",
+                      "xl"
+                    ]
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "center",
+                      "end"
+                    ]
+                  },
+                  "anim": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "fade",
+                      "fade-up",
+                      "zoom"
+                    ]
+                  },
+                  "divider": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "line",
+                      "ornament"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "variant",
+              "visible",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,23}$"
+              },
+              "type": {
+                "type": "string",
+                "const": "contacts"
+              },
+              "variant": {
+                "type": "string",
+                "enum": [
+                  "buttons",
+                  "list"
+                ]
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "bg": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "token"
+                          },
+                          "token": {
+                            "type": "string",
+                            "enum": [
+                              "bg",
+                              "surface",
+                              "primary"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "token"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "color"
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "image"
+                          },
+                          "image": {
+                            "type": "object",
+                            "properties": {
+                              "assetId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "focal": {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "alt": {
+                                "type": "object",
+                                "properties": {
+                                  "uz-Latn": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "uz-Cyrl": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "ru": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "en": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "assetId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "overlay": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 0.9
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "image"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "pattern"
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "pattern"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "pad": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "sm",
+                      "md",
+                      "lg",
+                      "xl"
+                    ]
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "center",
+                      "end"
+                    ]
+                  },
+                  "anim": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "fade",
+                      "fade-up",
+                      "zoom"
+                    ]
+                  },
+                  "divider": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "line",
+                      "ornament"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "variant",
+              "visible",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,23}$"
+              },
+              "type": {
+                "type": "string",
+                "const": "share"
+              },
+              "variant": {
+                "type": "string",
+                "enum": [
+                  "buttons"
+                ]
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "channels": {
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "telegram",
+                        "whatsapp",
+                        "copy",
+                        "qr"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "channels"
+                ],
+                "additionalProperties": false
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "bg": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "token"
+                          },
+                          "token": {
+                            "type": "string",
+                            "enum": [
+                              "bg",
+                              "surface",
+                              "primary"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "token"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "color"
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "image"
+                          },
+                          "image": {
+                            "type": "object",
+                            "properties": {
+                              "assetId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "focal": {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "alt": {
+                                "type": "object",
+                                "properties": {
+                                  "uz-Latn": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "uz-Cyrl": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "ru": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "en": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "assetId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "overlay": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 0.9
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "image"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "pattern"
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "pattern"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "pad": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "sm",
+                      "md",
+                      "lg",
+                      "xl"
+                    ]
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "center",
+                      "end"
+                    ]
+                  },
+                  "anim": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "fade",
+                      "fade-up",
+                      "zoom"
+                    ]
+                  },
+                  "divider": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "line",
+                      "ornament"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "variant",
+              "visible",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,23}$"
+              },
+              "type": {
+                "type": "string",
+                "const": "footer"
+              },
+              "variant": {
+                "type": "string",
+                "enum": [
+                  "simple"
+                ]
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "uz-Cyrl": {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 1000
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "showBranding": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "showBranding"
+                ],
+                "additionalProperties": false
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "bg": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "token"
+                          },
+                          "token": {
+                            "type": "string",
+                            "enum": [
+                              "bg",
+                              "surface",
+                              "primary"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "token"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "color"
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "image"
+                          },
+                          "image": {
+                            "type": "object",
+                            "properties": {
+                              "assetId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "focal": {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "alt": {
+                                "type": "object",
+                                "properties": {
+                                  "uz-Latn": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "uz-Cyrl": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "ru": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "en": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "assetId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "overlay": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 0.9
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "image"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "pattern"
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "pattern"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "pad": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "sm",
+                      "md",
+                      "lg",
+                      "xl"
+                    ]
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "center",
+                      "end"
+                    ]
+                  },
+                  "anim": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "fade",
+                      "fade-up",
+                      "zoom"
+                    ]
+                  },
+                  "divider": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "line",
+                      "ornament"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "variant",
+              "visible",
+              "props"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "seo": {
+      "type": "object",
+      "properties": {
+        "ogTitle": {
+          "type": "object",
+          "properties": {
+            "uz-Latn": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "uz-Cyrl": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "ru": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "en": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "additionalProperties": false
+        },
+        "ogDescription": {
+          "type": "object",
+          "properties": {
+            "uz-Latn": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "uz-Cyrl": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "ru": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "en": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          },
+          "additionalProperties": false
+        },
+        "ogImage": {
+          "type": "object",
+          "properties": {
+            "assetId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "focal": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "alt": {
+              "type": "object",
+              "properties": {
+                "uz-Latn": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "uz-Cyrl": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "ru": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "en": {
+                  "type": "string",
+                  "maxLength": 200
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "assetId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "kind",
+    "locales",
+    "defaultLocale",
+    "event",
+    "theme",
+    "cover",
+    "sections"
+  ],
+  "additionalProperties": false
+}

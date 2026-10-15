@@ -1,0 +1,459 @@
+{
+  "visiblePartIds": [
+    "nahor",
+    "nikoh",
+    "kechki"
+  ],
+  "expected": {
+    "schemaVersion": 1,
+    "kind": "wedding",
+    "locales": [
+      "uz-Latn",
+      "uz-Cyrl",
+      "ru"
+    ],
+    "defaultLocale": "uz-Latn",
+    "event": {
+      "title": {
+        "uz-Latn": "Anvar va Laylo nikoh to'yi",
+        "uz-Cyrl": "Анвар ва Лайло никоҳ тўйи",
+        "ru": "Свадьба Анвара и Лайло"
+      },
+      "timeZone": "Asia/Tashkent",
+      "people": [
+        {
+          "role": "groom",
+          "name": {
+            "uz-Latn": "Anvar",
+            "uz-Cyrl": "Анвар",
+            "ru": "Анвар"
+          }
+        },
+        {
+          "role": "bride",
+          "name": {
+            "uz-Latn": "Laylo",
+            "uz-Cyrl": "Лайло",
+            "ru": "Лайло"
+          }
+        }
+      ],
+      "hosts": [
+        {
+          "side": "groom",
+          "label": {
+            "uz-Latn": "Karimovlar xonadoni",
+            "uz-Cyrl": "Каримовлар хонадони",
+            "ru": "Семья Каримовых"
+          },
+          "members": [
+            {
+              "uz-Latn": "Rustam ota",
+              "uz-Cyrl": "Рустам ота",
+              "ru": "Рустам ота"
+            }
+          ]
+        },
+        {
+          "side": "bride",
+          "label": {
+            "uz-Latn": "Saidovlar xonadoni",
+            "uz-Cyrl": "Саидовлар хонадони",
+            "ru": "Семья Саидовых"
+          }
+        }
+      ],
+      "parts": [
+        {
+          "id": "nahor",
+          "kind": "nahor_oshi",
+          "label": {
+            "uz-Latn": "Nahor oshi",
+            "uz-Cyrl": "Наҳор оши",
+            "ru": "Утренний плов"
+          },
+          "start": "2026-10-25T07:00:00+05:00",
+          "end": "2026-10-25T09:00:00+05:00",
+          "venue": {
+            "name": {
+              "uz-Latn": "Mumtoz to'yxonasi",
+              "uz-Cyrl": "Мумтоз тўйхонаси",
+              "ru": "Банкетный зал Мумтоз"
+            },
+            "address": {
+              "uz-Latn": "Chilonzor tumani, Bunyodkor shoh ko'chasi, 1-uy",
+              "uz-Cyrl": "Чилонзор тумани, Бунёдкор шоҳ кўчаси, 1-уй",
+              "ru": "Чиланзарский район, проспект Бунёдкор, дом 1"
+            },
+            "geo": {
+              "lat": 41.2858,
+              "lon": 69.2036
+            },
+            "links": {
+              "yandex": "https://yandex.uz/maps/example-nahor",
+              "google": "https://maps.google.com/?q=example-nahor"
+            },
+            "phone": "+998900000001"
+          }
+        },
+        {
+          "id": "nikoh",
+          "kind": "nikoh",
+          "label": {
+            "uz-Latn": "Nikoh marosimi",
+            "uz-Cyrl": "Никоҳ маросими",
+            "ru": "Церемония бракосочетания"
+          },
+          "start": "2026-10-25T14:00:00+05:00",
+          "end": "2026-10-25T15:30:00+05:00",
+          "venue": {
+            "name": {
+              "uz-Latn": "FHDYO Baxt uyi",
+              "uz-Cyrl": "ФҲДЁ Бахт уйи",
+              "ru": "Дворец бракосочетаний"
+            },
+            "address": {
+              "uz-Latn": "Mirobod tumani, Shahrisabz ko'chasi, 10-uy",
+              "uz-Cyrl": "Миробод тумани, Шаҳрисабз кўчаси, 10-уй",
+              "ru": "Мирабадский район, улица Шахрисабз, дом 10"
+            }
+          }
+        },
+        {
+          "id": "kechki",
+          "kind": "kechki_tuy",
+          "label": {
+            "uz-Latn": "To'y oqshomi",
+            "uz-Cyrl": "Тўй оқшоми",
+            "ru": "Свадебное торжество"
+          },
+          "start": "2026-10-25T18:00:00+05:00",
+          "end": "2026-10-25T23:00:00+05:00",
+          "venue": {
+            "name": {
+              "uz-Latn": "Yulduz saroyi",
+              "uz-Cyrl": "Юлдуз саройи",
+              "ru": "Банкетный зал Юлдуз"
+            },
+            "address": {
+              "uz-Latn": "Shayxontohur tumani, Navoiy ko'chasi, 50-uy",
+              "uz-Cyrl": "Шайхонтоҳур тумани, Навоий кўчаси, 50-уй",
+              "ru": "Шайхантахурский район, улица Навои, дом 50"
+            },
+            "geo": {
+              "lat": 41.3111,
+              "lon": 69.2405
+            },
+            "links": {
+              "yandex": "https://yandex.uz/maps/example-kechki",
+              "google": "https://maps.google.com/?q=example-kechki",
+              "twogis": "https://2gis.uz/tashkent/example-kechki"
+            },
+            "phone": "+998900000002"
+          }
+        }
+      ],
+      "contacts": [
+        {
+          "label": {
+            "uz-Latn": "Kuyov vakili",
+            "uz-Cyrl": "Куёв вакили",
+            "ru": "Представитель жениха"
+          },
+          "phone": "+998900000003",
+          "telegram": "kuyov_vakili"
+        }
+      ],
+      "rsvp": {
+        "enabled": true,
+        "deadline": "2026-10-20",
+        "maxParty": 4,
+        "perPart": true,
+        "askPhone": true
+      }
+    },
+    "theme": {
+      "preset": "emerald-luxury",
+      "colors": {
+        "bg": "#0a1912",
+        "surface": "#122a1f",
+        "text": "#f0f7f3",
+        "muted": "#8da397",
+        "primary": "#d4af37",
+        "onPrimary": "#0a1912"
+      },
+      "fonts": {
+        "display": "cormorant-garamond",
+        "body": "montserrat",
+        "script": "alex-brush"
+      },
+      "scale": {
+        "type": "md",
+        "space": "md",
+        "radius": "lg"
+      },
+      "motion": "gentle",
+      "ornament": "oriental-flourish"
+    },
+    "cover": {
+      "style": "envelope",
+      "buttonText": {
+        "uz-Latn": "Taklifnomani ochish",
+        "uz-Cyrl": "Таклифномани очиш",
+        "ru": "Открыть приглашение"
+      },
+      "showGuestName": true
+    },
+    "music": {
+      "source": "library",
+      "trackId": "11111111-1111-4111-8111-111111111111",
+      "startAt": 0,
+      "volume": 0.8,
+      "loop": true
+    },
+    "sections": [
+      {
+        "id": "s-hero",
+        "type": "hero",
+        "variant": "photo-arch",
+        "visible": true,
+        "props": {
+          "photo": {
+            "assetId": "22222222-2222-4222-8222-222222222222",
+            "focal": [
+              0.5,
+              0.4
+            ]
+          },
+          "title": {
+            "uz-Latn": "Anvar va Laylo",
+            "uz-Cyrl": "Анвар ва Лайло",
+            "ru": "Анвар и Лайло"
+          },
+          "subtitle": {
+            "uz-Latn": "Nikoh to'yi",
+            "uz-Cyrl": "Никоҳ тўйи",
+            "ru": "Свадебное торжество"
+          },
+          "partId": "nahor",
+          "showDate": true
+        }
+      },
+      {
+        "id": "s-bismillah",
+        "type": "bismillah",
+        "variant": "calligraphy",
+        "visible": true,
+        "props": {
+          "showTranslation": true
+        }
+      },
+      {
+        "id": "s-text",
+        "type": "invitation-text",
+        "variant": "classic",
+        "visible": true,
+        "props": {
+          "greeting": {
+            "uz-Latn": "Hurmatli {guest}!",
+            "uz-Cyrl": "Ҳурматли {guest}!",
+            "ru": "Уважаемый(ая) {guest}!"
+          },
+          "body": {
+            "uz-Latn": "Sizni farzandlarimiz {people.groom} va {people.bride}larning nikoh to'yiga lutfan taklif etamiz. Asosiy marosim sana va vaqti: {part.kechki.start|date}.",
+            "uz-Cyrl": "Сизни фарзандларимиз {people.groom} ва {people.bride}ларнинг никоҳ тўйига лутфан таклиф этамиз. Асосий маросим сана ва вақти: {part.kechki.start|date}.",
+            "ru": "Приглашаем вас на свадьбу {people.groom} и {people.bride}. Торжество состоится {part.kechki.start|date}."
+          },
+          "signature": {
+            "uz-Latn": "Hurmat bilan, Karimovlar va Saidovlar oilasi",
+            "uz-Cyrl": "Ҳурмат билан, Каримовлар ва Саидовлар оиласи",
+            "ru": "С уважением, семьи Каримовых и Саидовых"
+          }
+        }
+      },
+      {
+        "id": "s-families",
+        "type": "families",
+        "variant": "columns",
+        "visible": true,
+        "props": {
+          "title": {
+            "uz-Latn": "To'y egalari",
+            "uz-Cyrl": "Тўй эгалари",
+            "ru": "Семьи"
+          },
+          "showMembers": true
+        }
+      },
+      {
+        "id": "s-countdown",
+        "type": "countdown",
+        "variant": "boxes",
+        "visible": true,
+        "props": {
+          "partId": "kechki",
+          "title": {
+            "uz-Latn": "To'ygacha qolgan vaqt",
+            "uz-Cyrl": "Тўйгача қолган вақт",
+            "ru": "До свадьбы осталось"
+          }
+        }
+      },
+      {
+        "id": "s-program",
+        "type": "program",
+        "variant": "timeline",
+        "visible": true,
+        "props": {
+          "title": {
+            "uz-Latn": "Dastur",
+            "uz-Cyrl": "Дастур",
+            "ru": "Программа"
+          },
+          "partIds": [
+            "nahor",
+            "nikoh",
+            "kechki"
+          ],
+          "showVenue": true
+        }
+      },
+      {
+        "id": "s-venue-main",
+        "type": "venue",
+        "variant": "split",
+        "visible": true,
+        "props": {
+          "title": {
+            "uz-Latn": "To'yxona manzili",
+            "uz-Cyrl": "Тўйхона манзили",
+            "ru": "Место проведения"
+          },
+          "partIds": [
+            "kechki"
+          ],
+          "showMapButtons": true,
+          "showCalendarButton": true
+        }
+      },
+      {
+        "id": "s-gallery",
+        "type": "gallery",
+        "variant": "grid",
+        "visible": true,
+        "props": {
+          "title": {
+            "uz-Latn": "Bizning lahzalar",
+            "uz-Cyrl": "Бизнинг лаҳзалар",
+            "ru": "Наши моменты"
+          },
+          "images": [
+            {
+              "assetId": "33333333-3333-4333-8333-333333333333",
+              "alt": {
+                "uz-Latn": "Sevgi qissasi",
+                "uz-Cyrl": "Севги қиссаси",
+                "ru": "История любви"
+              }
+            }
+          ],
+          "lightbox": true
+        }
+      },
+      {
+        "id": "s-rsvp",
+        "type": "rsvp",
+        "variant": "form",
+        "visible": true,
+        "props": {
+          "title": {
+            "uz-Latn": "Tashrifingizni tasdiqlang",
+            "uz-Cyrl": "Ташрифингизни тасдиқланг",
+            "ru": "Подтвердите присутствие"
+          },
+          "note": {
+            "uz-Latn": "Iltimos, 20-oktabrgacha javob bering.",
+            "uz-Cyrl": "Илтимос, 20-октабргача жавоб беринг.",
+            "ru": "Пожалуйста, ответьте до 20 октября."
+          }
+        }
+      },
+      {
+        "id": "s-wishes",
+        "type": "wishes",
+        "variant": "wall",
+        "visible": true,
+        "props": {
+          "title": {
+            "uz-Latn": "Tilaklar devori",
+            "uz-Cyrl": "Тилаклар девори",
+            "ru": "Стена пожеланий"
+          },
+          "moderation": "post",
+          "allowPrivate": true
+        }
+      },
+      {
+        "id": "s-contacts",
+        "type": "contacts",
+        "variant": "buttons",
+        "visible": true,
+        "props": {
+          "title": {
+            "uz-Latn": "Bog'lanish",
+            "uz-Cyrl": "Боғланиш",
+            "ru": "Контакты"
+          }
+        }
+      },
+      {
+        "id": "s-share",
+        "type": "share",
+        "variant": "buttons",
+        "visible": true,
+        "props": {
+          "title": {
+            "uz-Latn": "Ulashish",
+            "uz-Cyrl": "Улашиш",
+            "ru": "Поделиться"
+          },
+          "channels": [
+            "telegram",
+            "whatsapp",
+            "copy",
+            "qr"
+          ]
+        }
+      },
+      {
+        "id": "s-footer",
+        "type": "footer",
+        "variant": "simple",
+        "visible": true,
+        "props": {
+          "text": {
+            "uz-Latn": "Tashrifingizdan mamnun bo'lamiz!",
+            "uz-Cyrl": "Ташрифингиздан мамнун бўламиз!",
+            "ru": "Будем рады видеть вас!"
+          },
+          "showBranding": true
+        }
+      }
+    ],
+    "seo": {
+      "ogTitle": {
+        "uz-Latn": "Anvar va Laylo to'yiga taklifnoma",
+        "uz-Cyrl": "Анвар ва Лайло тўйига таклифнома",
+        "ru": "Приглашение на свадьбу Анвара и Лайло"
+      },
+      "ogDescription": {
+        "uz-Latn": "25-oktabr 2026-yil bo'lib o'tadigan nikoh to'yimizga marhamat qiling.",
+        "uz-Cyrl": "25-октабр 2026-йил бўлиб ўтадиган никоҳ тўйимизга марҳамат қилинг.",
+        "ru": "Приглашаем вас на нашу свадьбу, которая состоится 25 октября 2026 года."
+      },
+      "ogImage": {
+        "assetId": "44444444-4444-4444-8444-444444444444"
+      }
+    }
+  }
+}
