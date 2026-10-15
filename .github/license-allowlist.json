@@ -12,7 +12,8 @@
     "OFL-1.1",
     "CC-BY-4.0",
     "CC-BY-3.0",
-    "Python-2.0"
+    "Python-2.0",
+    "PostgreSQL"
   ],
   "exceptions": {
     "lightningcss": {

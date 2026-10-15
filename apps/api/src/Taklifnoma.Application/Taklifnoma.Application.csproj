@@ -1,7 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <ItemGroup>
+        <PackageReference Include="JsonSchema.Net" />
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\Taklifnoma.Domain\Taklifnoma.Domain.csproj" />
+    </ItemGroup>
+
+    <!-- The kit owns the schema and the registry. They are embedded from there, never copied. -->
+    <ItemGroup>
+        <EmbeddedResource Include="../../../../packages/kit/schema/*.json" LinkBase="Schema" />
     </ItemGroup>
 
 </Project>
