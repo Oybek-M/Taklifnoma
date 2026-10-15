@@ -43,12 +43,10 @@ dotnet run --project apps/api/src/Taklifnoma.Api   # http://localhost:5300
 Checks:
 
 ```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
-dotnet test apps/api/Taklifnoma.slnx
+pnpm verify
 ```
+
+Runs all linting, typechecking, tests, builds, license checks, Docker configuration verification, and repository hygiene audits locally.
 
 ## License
 

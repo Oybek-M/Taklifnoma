@@ -12,7 +12,7 @@ const allowedLicenses = new Set(config.allowed ?? []);
 const exceptions = config.exceptions ?? {};
 
 function parseSpdx(expression, allowList) {
-  const tokens = expression.match(/\(|\)|AND|OR|[^\s()]+/g) ?? [];
+  const tokens = expression.match(/\(|\)|\bAND\b|\bOR\b|[^\s()]+/g) ?? [];
   let pos = 0;
 
   function peek() {
