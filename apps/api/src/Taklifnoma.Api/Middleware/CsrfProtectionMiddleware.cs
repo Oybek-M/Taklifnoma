@@ -26,13 +26,14 @@ public class CsrfProtectionMiddleware(RequestDelegate next)
             if (path.StartsWith("/api/", StringComparison.OrdinalIgnoreCase) &&
                 !path.StartsWith("/api/public/", StringComparison.OrdinalIgnoreCase))
             {
-                // Reject if an Origin header is present and does not match the request host
+                // Reject if an Origin header is present and does not match the request scheme + host + port
                 if (context.Request.Headers.TryGetValue("Origin", out var originValues) &&
                     !string.IsNullOrWhiteSpace(originValues))
                 {
                     var originString = originValues.ToString();
                     if (!Uri.TryCreate(originString, UriKind.Absolute, out var originUri) ||
-                        !string.Equals(originUri.Host, context.Request.Host.Host, StringComparison.OrdinalIgnoreCase))
+                        !string.Equals(originUri.Scheme, context.Request.Scheme, StringComparison.OrdinalIgnoreCase) ||
+                        !string.Equals(originUri.Authority, context.Request.Host.Value, StringComparison.OrdinalIgnoreCase))
                     {
                         context.Response.StatusCode = StatusCodes.Status403Forbidden;
                         context.Response.ContentType = "application/problem+json";

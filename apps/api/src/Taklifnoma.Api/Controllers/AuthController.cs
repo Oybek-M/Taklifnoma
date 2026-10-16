@@ -19,6 +19,9 @@ public class AuthController(
     IConfiguration configuration) : ControllerBase
 {
     private const string WrongCredentialsMessage = "Invalid email or password.";
+    private static readonly PasswordHasher<AppUser> DummyHasher = new();
+    private static readonly AppUser DummyUser = new();
+    private static readonly string DummyHash = DummyHasher.HashPassword(DummyUser, "DummyTimingBalancePass123!");
 
     [HttpPost("login")]
     [EnableRateLimiting("auth-login")]
@@ -37,11 +40,35 @@ public class AuthController(
         var user = await userManager.FindByEmailAsync(request.Email);
         if (user == null)
         {
+            // Timing attack mitigation: run dummy verification so unknown emails take the same time
+            DummyHasher.VerifyHashedPassword(DummyUser, DummyHash, request.Password);
+
             await auditService.RecordAsync(
                 action: "auth.login.failure",
                 resourceType: "user",
                 resourceId: null,
                 outcome: "failure",
+                data: AuditService.CreateLoginAttemptData(request.Email),
+                cancellationToken: cancellationToken);
+
+            return Unauthorized(new ProblemDetails
+            {
+                Status = StatusCodes.Status401Unauthorized,
+                Title = "Unauthorized",
+                Detail = WrongCredentialsMessage
+            });
+        }
+
+        if (user.Status == UserStatus.Banned)
+        {
+            // Timing attack mitigation: run dummy verification so banned accounts take the same time
+            DummyHasher.VerifyHashedPassword(DummyUser, DummyHash, request.Password);
+
+            await auditService.RecordAsync(
+                action: "auth.login.failure",
+                resourceType: "user",
+                resourceId: user.Id.ToString(),
+                outcome: "banned",
                 data: AuditService.CreateLoginAttemptData(request.Email),
                 cancellationToken: cancellationToken);
 

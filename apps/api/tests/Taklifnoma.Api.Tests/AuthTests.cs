@@ -312,6 +312,158 @@ public class AuthTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixture>
     }
 
     [Fact]
+    public async Task Request_WithDifferentPortOrigin_Returns403()
+    {
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+
+        var request = CreateRequest(
+            HttpMethod.Post,
+            "/api/auth/login",
+            new LoginRequest(AdminEmail, AdminPassword),
+            csrf: "1",
+            origin: "http://localhost:5001");
+
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(TestContext.Current.CancellationToken);
+        Assert.NotNull(problem);
+        Assert.Equal(403, problem.Status);
+        Assert.Contains("Cross-origin", problem.Detail);
+    }
+
+    [Fact]
+    public async Task Request_WithDifferentSchemeOrigin_Returns403()
+    {
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+
+        var request = CreateRequest(
+            HttpMethod.Post,
+            "/api/auth/login",
+            new LoginRequest(AdminEmail, AdminPassword),
+            csrf: "1",
+            origin: "https://localhost");
+
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(TestContext.Current.CancellationToken);
+        Assert.NotNull(problem);
+        Assert.Equal(403, problem.Status);
+        Assert.Contains("Cross-origin", problem.Detail);
+    }
+
+    [Fact]
+    public async Task Request_WithSameOrigin_Succeeds()
+    {
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+
+        var request = CreateRequest(
+            HttpMethod.Post,
+            "/api/auth/login",
+            new LoginRequest(AdminEmail, AdminPassword),
+            csrf: "1",
+            origin: "http://localhost");
+
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_BannedUser_Returns401_And_AuditsBannedOutcome()
+    {
+        const string bannedEmail = "banned_login@taklifnoma.uz";
+        const string password = "ValidPassword123";
+
+        using var factory = CreateFactory();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var user = new AppUser
+            {
+                UserName = bannedEmail,
+                Email = bannedEmail,
+                EmailConfirmed = true,
+                Status = UserStatus.Banned
+            };
+            var result = await userManager.CreateAsync(user, password);
+            Assert.True(result.Succeeded);
+        }
+
+        using var client = factory.CreateClient();
+        var request = CreateRequest(HttpMethod.Post, "/api/auth/login", new LoginRequest(bannedEmail, password));
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        Assert.Contains("Invalid email or password", body);
+
+        await using var context = fixture.CreateContext();
+        var audit = await context.AuditEvents
+            .Where(e => e.Action == "auth.login.failure" && e.Outcome == "banned")
+            .OrderByDescending(e => e.CreatedAt)
+            .FirstOrDefaultAsync(TestContext.Current.CancellationToken);
+
+        Assert.NotNull(audit);
+        Assert.NotNull(audit.Data);
+        Assert.Contains(AuditService.HashEmail(bannedEmail), audit.Data);
+    }
+
+    [Fact]
+    public async Task BannedUser_ExistingSession_IsSignedOutByValidatePrincipal()
+    {
+        const string activeEmail = "active_then_banned@taklifnoma.uz";
+        const string password = "ValidPassword123";
+        Guid userId;
+
+        using var factory = CreateFactory();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var user = new AppUser
+            {
+                UserName = activeEmail,
+                Email = activeEmail,
+                EmailConfirmed = true,
+                Status = UserStatus.Active
+            };
+            var result = await userManager.CreateAsync(user, password);
+            Assert.True(result.Succeeded);
+            userId = user.Id;
+        }
+
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+
+        // 1. Login while active -> 200
+        var loginReq = CreateRequest(HttpMethod.Post, "/api/auth/login", new LoginRequest(activeEmail, password));
+        using var loginRes = await client.SendAsync(loginReq, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, loginRes.StatusCode);
+
+        // 2. Access /me -> 200
+        using var me1 = await client.GetAsync("/api/auth/me", TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, me1.StatusCode);
+
+        // 3. Ban the user in the database
+        await using (var db = fixture.CreateContext())
+        {
+            var userToBan = await db.Users.FirstAsync(u => u.Id == userId, TestContext.Current.CancellationToken);
+            userToBan.Status = UserStatus.Banned;
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+
+        // 4. Access /me again -> OnValidatePrincipal detects Banned status, rejects principal, signs out -> 401
+        using var me2 = await client.GetAsync("/api/auth/me", TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Unauthorized, me2.StatusCode);
+    }
+
+    [Fact]
     public async Task Signup_DisabledByDefault_Returns404()
     {
         using var factory = CreateFactory();

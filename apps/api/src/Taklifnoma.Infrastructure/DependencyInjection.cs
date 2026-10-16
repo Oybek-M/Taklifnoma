@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -111,6 +112,23 @@ public static class DependencyInjection
                         Title = "Forbidden",
                         Detail = "You do not have permission to access this resource."
                     }, options: null, contentType: "application/problem+json");
+                };
+
+                // Check banned status on every authenticated cookie request
+                options.Events.OnValidatePrincipal = async context =>
+                {
+                    if (context.Principal == null)
+                    {
+                        return;
+                    }
+
+                    var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager<AppUser>>();
+                    var user = await userManager.GetUserAsync(context.Principal);
+                    if (user == null || user.Status == UserStatus.Banned)
+                    {
+                        context.RejectPrincipal();
+                        await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+                    }
                 };
 
                 options.Events.OnRedirectToLogout = _ => Task.CompletedTask;
