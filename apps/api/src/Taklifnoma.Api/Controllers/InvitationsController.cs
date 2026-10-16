@@ -160,6 +160,13 @@ public class InvitationsController : ControllerBase
                 Title = "Conflict",
                 Detail = c.Message
             }),
+            PublishResult.AssetMissing m => UnprocessableEntity(new ProblemDetails
+            {
+                Status = StatusCodes.Status422UnprocessableEntity,
+                Title = "Unprocessable Entity",
+                Detail = m.Message,
+                Extensions = { ["code"] = "DOC_ASSET_MISSING" }
+            }),
             PublishResult.ValidationFailed v => UnprocessableEntity(new { issues = v.Issues }),
             _ => StatusCode(StatusCodes.Status500InternalServerError)
         };

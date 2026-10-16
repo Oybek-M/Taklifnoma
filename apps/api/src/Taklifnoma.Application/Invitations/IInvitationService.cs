@@ -100,6 +100,7 @@ public abstract record PublishResult
     public sealed record NotFound : PublishResult;
     public sealed record Conflict(string Message) : PublishResult;
     public sealed record ValidationFailed(IReadOnlyList<Issue> Issues) : PublishResult;
+    public sealed record AssetMissing(string Message) : PublishResult;
 }
 
 public abstract record PublicInvitationResult

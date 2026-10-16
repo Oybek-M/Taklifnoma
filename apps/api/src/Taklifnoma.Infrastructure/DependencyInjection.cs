@@ -12,6 +12,7 @@ using Microsoft.Extensions.Hosting;
 using Taklifnoma.Application.Common;
 using Taklifnoma.Application.Documents;
 using Taklifnoma.Application.Invitations;
+using Taklifnoma.Application.Media;
 using Taklifnoma.Application.Rsvp;
 using Taklifnoma.Application.Security;
 using Taklifnoma.Application.Wishes;
@@ -20,6 +21,7 @@ using Taklifnoma.Infrastructure.Identity;
 using Taklifnoma.Infrastructure.Persistence;
 using Taklifnoma.Infrastructure.Security;
 using Taklifnoma.Infrastructure.Services;
+using Taklifnoma.Infrastructure.Storage;
 
 namespace Taklifnoma.Infrastructure;
 
@@ -73,6 +75,11 @@ public static class DependencyInjection
         services.AddSingleton<IIpHasher>(new HmacIpHasher(ipHashKey));
         services.AddScoped<IRsvpService, RsvpService>();
         services.AddScoped<IWishesService, WishesService>();
+
+        services.Configure<MediaOptions>(configuration.GetSection(MediaOptions.SectionName));
+        services.AddSingleton<IBlobStore, LocalDiskBlobStore>();
+        services.AddScoped<IAudioIngestService, AudioIngestService>();
+        services.AddScoped<IMediaService, MediaService>();
 
         services.AddDbContext<AppDbContext>((provider, options) => options
             .UseNpgsql(connectionString)

@@ -55,8 +55,14 @@ public sealed record PublicInvitationResponse(
     string Slug,
     Guid VersionId,
     JsonNode Doc,
-    PublicAudienceDto Audience);
+    PublicAudienceDto Audience,
+    IReadOnlyDictionary<string, PublicAssetDto>? Assets = null);
+
+public sealed record PublicAssetDto(
+    string Url,
+    string Mime);
 
 public sealed record PublicAudienceDto(
     JsonNode? Greeting,
     int? MaxParty);
+

@@ -1,9 +1,11 @@
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Taklifnoma.Application.Common;
 using Taklifnoma.Application.Documents;
 using Taklifnoma.Application.Invitations;
+using Taklifnoma.Application.Media;
 using Taklifnoma.Domain;
 using Taklifnoma.Domain.Entities;
 using Taklifnoma.Infrastructure.Persistence;
@@ -18,6 +20,7 @@ public class InvitationService : IInvitationService
     private readonly ValidateContext _validateContext;
     private readonly TimeProvider _timeProvider;
     private readonly string _publicBaseUrl;
+    private readonly MediaOptions _mediaOptions;
 
     public InvitationService(
         AppDbContext dbContext,
@@ -25,7 +28,8 @@ public class InvitationService : IInvitationService
         IAuditService auditService,
         ValidateContext validateContext,
         TimeProvider timeProvider,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IOptions<MediaOptions> mediaOptions)
     {
         _dbContext = dbContext;
         _slugService = slugService;
@@ -33,6 +37,7 @@ public class InvitationService : IInvitationService
         _validateContext = validateContext;
         _timeProvider = timeProvider;
         _publicBaseUrl = (configuration["Public:BaseUrl"] ?? "http://localhost:3000").TrimEnd('/');
+        _mediaOptions = mediaOptions.Value;
     }
 
     public async Task<IReadOnlyList<InvitationSummaryDto>> GetInvitationsAsync(
@@ -341,6 +346,26 @@ public class InvitationService : IInvitationService
             return new PublishResult.ValidationFailed(validation.Issues);
         }
 
+        // Validate uploaded audio asset if music.source == "upload"
+        var musicNode = draftNode["music"];
+        if (musicNode != null && string.Equals(musicNode["source"]?.ToString(), "upload", StringComparison.OrdinalIgnoreCase))
+        {
+            var assetIdStr = musicNode["assetId"]?.ToString();
+            if (!Guid.TryParse(assetIdStr, out var assetId))
+            {
+                return new PublishResult.AssetMissing("Invalid or missing audio asset ID.");
+            }
+
+            var assetExists = await _dbContext.MediaAssets
+                .AsNoTracking()
+                .AnyAsync(m => m.Id == assetId && m.OwnerId == inv.OwnerId && m.DeletedAt == null, cancellationToken);
+
+            if (!assetExists)
+            {
+                return new PublishResult.AssetMissing("The uploaded audio asset was not found or does not belong to the invitation owner.");
+            }
+        }
+
         var now = _timeProvider.GetUtcNow();
         var version = new InvitationVersion
         {
@@ -568,7 +593,37 @@ public class InvitationService : IInvitationService
         }
 
         var audience = new PublicAudienceDto(greetingNode, s.Group?.MaxParty);
-        var response = new PublicInvitationResponse(s.Invitation.Slug, s.Version.Id, s.Doc, audience);
+
+        Dictionary<string, PublicAssetDto>? assets = null;
+        var music = s.Doc["music"];
+        if (music != null && string.Equals(music["source"]?.ToString(), "upload", StringComparison.OrdinalIgnoreCase))
+        {
+            var assetIdStr = music["assetId"]?.ToString();
+            if (Guid.TryParse(assetIdStr, out var assetId))
+            {
+                var asset = await _dbContext.MediaAssets
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(m => m.Id == assetId && m.OwnerId == s.Invitation.OwnerId && m.DeletedAt == null, cancellationToken);
+
+                if (asset != null)
+                {
+                    var publicBaseUrl = _mediaOptions.PublicBaseUrl.TrimEnd('/');
+                    assets = new Dictionary<string, PublicAssetDto>
+                    {
+                        [assetId.ToString()] = new PublicAssetDto(
+                            $"{publicBaseUrl}/{asset.StoragePath}",
+                            asset.Mime)
+                    };
+                }
+            }
+        }
+
+        var response = new PublicInvitationResponse(
+            s.Invitation.Slug,
+            s.Version.Id,
+            s.Doc,
+            audience,
+            assets ?? new Dictionary<string, PublicAssetDto>());
 
         return new PublicInvitationResult.Success(response, eTag);
     }
