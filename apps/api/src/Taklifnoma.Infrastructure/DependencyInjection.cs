@@ -10,6 +10,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Taklifnoma.Application.Common;
+using Taklifnoma.Application.Documents;
+using Taklifnoma.Application.Invitations;
 using Taklifnoma.Domain;
 using Taklifnoma.Infrastructure.Identity;
 using Taklifnoma.Infrastructure.Persistence;
@@ -34,6 +36,21 @@ public static class DependencyInjection
         services.AddHttpContextAccessor();
         services.AddScoped<IAuditService, AuditService>();
         services.AddScoped<IdentitySeeder>();
+
+        services.AddSingleton(sp =>
+        {
+            var env = sp.GetService<IWebHostEnvironment>();
+            var isTest = env != null && (env.EnvironmentName == "Testing" || env.EnvironmentName == "Test");
+            if (isTest)
+            {
+                return ValidateContext.FromEmbeddedRegistry() ?? new ValidateContext();
+            }
+
+            return ValidateContext.LoadRequiredEmbeddedRegistry();
+        });
+
+        services.AddScoped<ISlugService, SlugService>();
+        services.AddScoped<IInvitationService, InvitationService>();
 
         services.AddDbContext<AppDbContext>((provider, options) => options
             .UseNpgsql(connectionString)

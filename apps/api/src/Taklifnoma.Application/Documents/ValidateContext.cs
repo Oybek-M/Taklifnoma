@@ -33,6 +33,21 @@ public sealed record ValidateContext(
             ReadIds(json.RootElement, "ornaments"));
     }
 
+    /// <summary>
+    /// Reads <c>registry.v1.json</c> from embedded resources. Throws <see cref="InvalidOperationException"/>
+    /// if the resource is missing or contains no presets, enforcing the mandatory registry requirement.
+    /// </summary>
+    public static ValidateContext LoadRequiredEmbeddedRegistry()
+    {
+        var context = FromEmbeddedRegistry();
+        if (context is null || context.KnownPresets is null || context.KnownPresets.Count == 0)
+        {
+            throw new InvalidOperationException("Embedded registry.v1.json is missing or contains no presets.");
+        }
+
+        return context;
+    }
+
     private static HashSet<string> ReadIds(JsonElement root, string property)
     {
         var ids = new HashSet<string>(StringComparer.Ordinal);
