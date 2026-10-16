@@ -4,9 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "nuxt build",
-    "dev": "nuxt dev --port 3000",
-    "generate": "nuxt generate",
+    "prepare:fonts": "pnpm --filter @taklifnoma/kit fonts:copy ../../apps/public/public/fonts",
+    "build": "pnpm prepare:fonts && nuxt build",
+    "dev": "pnpm prepare:fonts && nuxt dev --port 3000",
+    "generate": "pnpm prepare:fonts && nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",

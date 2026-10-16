@@ -32,3 +32,7 @@ Thumbs.db
 
 # Local media storage
 /storage/
+
+# Static fonts copy
+public/fonts/
+apps/public/public/fonts/
