@@ -142,8 +142,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             b.Property(r => r.Phone).HasMaxLength(20);
             b.Property(r => r.Note).HasMaxLength(1000);
             b.Property(r => r.IpHash).HasMaxLength(64);
+            b.Property(r => r.EditTokenHash).HasMaxLength(64);
 
             b.HasIndex(r => new { r.InvitationId, r.CreatedAt });
+            b.HasIndex(r => r.EditTokenHash);
 
             b.HasOne<Invitation>().WithMany().HasForeignKey(r => r.InvitationId).OnDelete(DeleteBehavior.Cascade);
             b.HasOne<InvitationGroup>().WithMany().HasForeignKey(r => r.GroupId).OnDelete(DeleteBehavior.SetNull);

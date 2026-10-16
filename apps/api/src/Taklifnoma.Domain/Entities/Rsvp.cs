@@ -25,6 +25,8 @@ public class Rsvp : IHasCreatedAt, IHasUpdatedAt
 
     public string IpHash { get; set; } = string.Empty;
 
+    public string? EditTokenHash { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }

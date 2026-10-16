@@ -81,6 +81,50 @@ builder.Services.AddRateLimiter(options =>
             QueueLimit = 0
         });
     });
+
+    options.AddPolicy("public-rsvp", httpContext =>
+    {
+        var remoteIp = httpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
+        var slug = httpContext.GetRouteValue("slug")?.ToString()?.Trim().ToLowerInvariant();
+        if (string.IsNullOrEmpty(slug))
+        {
+            var segments = httpContext.Request.Path.Value?.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (segments is { Length: >= 4 } && segments[0] == "api" && segments[1] == "public" && segments[2] == "invitations")
+            {
+                slug = segments[3].ToLowerInvariant();
+            }
+        }
+
+        var partitionKey = $"rsvp:{remoteIp}:{slug ?? string.Empty}";
+        return RateLimitPartition.GetFixedWindowLimiter(partitionKey, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 5,
+            Window = TimeSpan.FromMinutes(10),
+            QueueLimit = 0
+        });
+    });
+
+    options.AddPolicy("public-wishes", httpContext =>
+    {
+        var remoteIp = httpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
+        var slug = httpContext.GetRouteValue("slug")?.ToString()?.Trim().ToLowerInvariant();
+        if (string.IsNullOrEmpty(slug))
+        {
+            var segments = httpContext.Request.Path.Value?.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (segments is { Length: >= 4 } && segments[0] == "api" && segments[1] == "public" && segments[2] == "invitations")
+            {
+                slug = segments[3].ToLowerInvariant();
+            }
+        }
+
+        var partitionKey = $"wishes:{remoteIp}:{slug ?? string.Empty}";
+        return RateLimitPartition.GetFixedWindowLimiter(partitionKey, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 3,
+            Window = TimeSpan.FromMinutes(10),
+            QueueLimit = 0
+        });
+    });
 });
 
 var app = builder.Build();

@@ -12,9 +12,13 @@ using Microsoft.Extensions.Hosting;
 using Taklifnoma.Application.Common;
 using Taklifnoma.Application.Documents;
 using Taklifnoma.Application.Invitations;
+using Taklifnoma.Application.Rsvp;
+using Taklifnoma.Application.Security;
+using Taklifnoma.Application.Wishes;
 using Taklifnoma.Domain;
 using Taklifnoma.Infrastructure.Identity;
 using Taklifnoma.Infrastructure.Persistence;
+using Taklifnoma.Infrastructure.Security;
 using Taklifnoma.Infrastructure.Services;
 
 namespace Taklifnoma.Infrastructure;
@@ -51,6 +55,24 @@ public static class DependencyInjection
 
         services.AddScoped<ISlugService, SlugService>();
         services.AddScoped<IInvitationService, InvitationService>();
+
+        var ipHashKey = configuration["Security:IpHashKey"];
+        var isProduction = string.Equals(configuration["ASPNETCORE_ENVIRONMENT"], Environments.Production, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(configuration["DOTNET_ENVIRONMENT"], Environments.Production, StringComparison.OrdinalIgnoreCase);
+
+        if (string.IsNullOrWhiteSpace(ipHashKey))
+        {
+            if (isProduction)
+            {
+                throw new InvalidOperationException("Security:IpHashKey is required in Production environment.");
+            }
+
+            ipHashKey = "dev-fixed-ip-hash-secret-key-32-chars-long!";
+        }
+
+        services.AddSingleton<IIpHasher>(new HmacIpHasher(ipHashKey));
+        services.AddScoped<IRsvpService, RsvpService>();
+        services.AddScoped<IWishesService, WishesService>();
 
         services.AddDbContext<AppDbContext>((provider, options) => options
             .UseNpgsql(connectionString)

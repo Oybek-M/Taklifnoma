@@ -431,10 +431,9 @@ public class InvitationService : IInvitationService
         return true;
     }
 
-    public async Task<PublicInvitationResult> GetPublicInvitationAsync(
+    public async Task<ResolvePublicDocResult> ResolvePublicDocAsync(
         string slug,
         string? groupToken,
-        string? ifNoneMatch,
         CancellationToken cancellationToken = default)
     {
         var now = _timeProvider.GetUtcNow();
@@ -460,21 +459,21 @@ public class InvitationService : IInvitationService
 
                 if (target != null)
                 {
-                    return new PublicInvitationResult.RedirectToNewSlug(target.Slug);
+                    return new ResolvePublicDocResult.RedirectToNewSlug(target.Slug);
                 }
             }
 
-            return new PublicInvitationResult.NotFound();
+            return new ResolvePublicDocResult.NotFound();
         }
 
         if (inv.Status != InvitationStatus.Published || inv.PublishedVersionId == null)
         {
-            return new PublicInvitationResult.NotFound();
+            return new ResolvePublicDocResult.NotFound();
         }
 
         if (inv.ExpiresAt.HasValue && inv.ExpiresAt.Value < now)
         {
-            return new PublicInvitationResult.Expired();
+            return new ResolvePublicDocResult.Expired();
         }
 
         var version = await _dbContext.InvitationVersions
@@ -483,7 +482,7 @@ public class InvitationService : IInvitationService
 
         if (version == null)
         {
-            return new PublicInvitationResult.NotFound();
+            return new ResolvePublicDocResult.NotFound();
         }
 
         InvitationGroup? group = null;
@@ -501,19 +500,6 @@ public class InvitationService : IInvitationService
                 .FirstOrDefaultAsync(g => g.InvitationId == inv.Id && g.IsDefault && g.DeletedAt == null, cancellationToken);
         }
 
-        var groupTag = group != null ? group.Token : "all";
-        var eTag = $"\"{version.Id}-{groupTag}\"";
-
-        if (!string.IsNullOrWhiteSpace(ifNoneMatch))
-        {
-            var cleanReq = ifNoneMatch.Trim();
-            if (string.Equals(cleanReq, eTag, StringComparison.Ordinal) ||
-                string.Equals(cleanReq.Trim('\"'), $"{version.Id}-{groupTag}", StringComparison.Ordinal))
-            {
-                return new PublicInvitationResult.NotModified();
-            }
-        }
-
         var docNode = JsonNode.Parse(version.Doc)!;
         IReadOnlyCollection<string> allowedParts = group?.PartIds ??
             (docNode["event"]?["parts"] as JsonArray)?
@@ -527,15 +513,53 @@ public class InvitationService : IInvitationService
         }
         catch (AudienceEmptyException)
         {
+            return new ResolvePublicDocResult.NotFound();
+        }
+
+        return new ResolvePublicDocResult.Success(inv, version, docNode, group);
+    }
+
+    public async Task<PublicInvitationResult> GetPublicInvitationAsync(
+        string slug,
+        string? groupToken,
+        string? ifNoneMatch,
+        CancellationToken cancellationToken = default)
+    {
+        var resolved = await ResolvePublicDocAsync(slug, groupToken, cancellationToken);
+        if (resolved is ResolvePublicDocResult.RedirectToNewSlug r)
+        {
+            return new PublicInvitationResult.RedirectToNewSlug(r.NewSlug);
+        }
+
+        if (resolved is ResolvePublicDocResult.Expired)
+        {
+            return new PublicInvitationResult.Expired();
+        }
+
+        if (resolved is not ResolvePublicDocResult.Success s)
+        {
             return new PublicInvitationResult.NotFound();
         }
 
+        var groupTag = s.Group != null ? s.Group.Token : "all";
+        var eTag = $"\"{s.Version.Id}-{groupTag}\"";
+
+        if (!string.IsNullOrWhiteSpace(ifNoneMatch))
+        {
+            var cleanReq = ifNoneMatch.Trim();
+            if (string.Equals(cleanReq, eTag, StringComparison.Ordinal) ||
+                string.Equals(cleanReq.Trim('\"'), $"{s.Version.Id}-{groupTag}", StringComparison.Ordinal))
+            {
+                return new PublicInvitationResult.NotModified();
+            }
+        }
+
         JsonNode? greetingNode = null;
-        if (!string.IsNullOrEmpty(group?.Greeting))
+        if (!string.IsNullOrEmpty(s.Group?.Greeting))
         {
             try
             {
-                greetingNode = JsonNode.Parse(group.Greeting);
+                greetingNode = JsonNode.Parse(s.Group.Greeting);
             }
             catch
             {
@@ -543,8 +567,8 @@ public class InvitationService : IInvitationService
             }
         }
 
-        var audience = new PublicAudienceDto(greetingNode, group?.MaxParty);
-        var response = new PublicInvitationResponse(inv.Slug, version.Id, docNode, audience);
+        var audience = new PublicAudienceDto(greetingNode, s.Group?.MaxParty);
+        var response = new PublicInvitationResponse(s.Invitation.Slug, s.Version.Id, s.Doc, audience);
 
         return new PublicInvitationResult.Success(response, eTag);
     }

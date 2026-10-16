@@ -1,4 +1,6 @@
+using System.Text.Json.Nodes;
 using Taklifnoma.Application.Documents;
+using Taklifnoma.Domain.Entities;
 
 namespace Taklifnoma.Application.Invitations;
 
@@ -61,6 +63,11 @@ public interface IInvitationService
         string? groupToken,
         string? ifNoneMatch,
         CancellationToken cancellationToken = default);
+
+    Task<ResolvePublicDocResult> ResolvePublicDocAsync(
+        string slug,
+        string? groupToken,
+        CancellationToken cancellationToken = default);
 }
 
 public abstract record CreateInvitationResult
@@ -102,4 +109,12 @@ public abstract record PublicInvitationResult
     public sealed record NotFound : PublicInvitationResult;
     public sealed record Expired : PublicInvitationResult;
     public sealed record RedirectToNewSlug(string NewSlug) : PublicInvitationResult;
+}
+
+public abstract record ResolvePublicDocResult
+{
+    public sealed record Success(Invitation Invitation, InvitationVersion Version, JsonNode Doc, InvitationGroup? Group) : ResolvePublicDocResult;
+    public sealed record Expired : ResolvePublicDocResult;
+    public sealed record RedirectToNewSlug(string NewSlug) : ResolvePublicDocResult;
+    public sealed record NotFound : ResolvePublicDocResult;
 }

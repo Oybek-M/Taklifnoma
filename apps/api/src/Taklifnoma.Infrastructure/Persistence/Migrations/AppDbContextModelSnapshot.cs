@@ -792,6 +792,11 @@ namespace Taklifnoma.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<string>("EditTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("edit_token_hash");
+
                     b.Property<Guid?>("GroupId")
                         .HasColumnType("uuid")
                         .HasColumnName("group_id");
@@ -836,6 +841,9 @@ namespace Taklifnoma.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_rsvps");
+
+                    b.HasIndex("EditTokenHash")
+                        .HasDatabaseName("ix_rsvps_edit_token_hash");
 
                     b.HasIndex("GroupId")
                         .HasDatabaseName("ix_rsvps_group_id");

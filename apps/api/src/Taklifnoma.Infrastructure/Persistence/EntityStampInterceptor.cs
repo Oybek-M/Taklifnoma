@@ -33,7 +33,7 @@ public sealed class EntityStampInterceptor(TimeProvider timeProvider) : SaveChan
             return;
         }
 
-        var now = timeProvider.GetUtcNow();
+        var now = timeProvider.GetUtcNow().ToUniversalTime();
 
         // ToList(): changing an entry state below must not disturb the enumeration.
         foreach (var entry in context.ChangeTracker.Entries().ToList())
