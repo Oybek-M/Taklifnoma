@@ -148,9 +148,10 @@ fi
 
 # Step 12: compose
 echo ""
-echo ">>> [12/14] compose: docker compose -f deploy/docker-compose.dev.yml --env-file deploy/.env.example config --quiet"
+echo ">>> [12/14] compose: docker compose config validation (dev & prod)"
 start_time=$SECONDS
-if docker compose -f deploy/docker-compose.dev.yml --env-file deploy/.env.example config --quiet; then
+if docker compose -f deploy/docker-compose.dev.yml --env-file deploy/.env.example config --quiet && \
+   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod.example config --quiet; then
   record_result "compose" "PASS" $((SECONDS - start_time))
 else
   record_result "compose" "FAIL" $((SECONDS - start_time))

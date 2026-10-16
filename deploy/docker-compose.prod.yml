@@ -1,0 +1,95 @@
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    mem_limit: 768m
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-taklifnoma}
+      POSTGRES_USER: ${POSTGRES_USER:-taklifnoma}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      # postgres:18 keeps its data under /var/lib/postgresql/<major>/docker, so mount the parent.
+      - taklifnoma_pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-taklifnoma} -d $${POSTGRES_DB:-taklifnoma}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    image: taklifnoma-api:latest
+    restart: unless-stopped
+    mem_limit: 512m
+    ports:
+      - "127.0.0.1:5310:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - taklifnoma_media:/var/lib/taklifnoma/media
+    environment:
+      ConnectionStrings__Default: ${ConnectionStrings__Default}
+      Seed__AdminEmail: ${Seed__AdminEmail}
+      Seed__AdminPassword: ${Seed__AdminPassword}
+      Security__IpHashKey: ${Security__IpHashKey}
+      Public__BaseUrl: ${Public__BaseUrl}
+      Media__Root: ${Media__Root:-/var/lib/taklifnoma/media}
+      Media__PublicBaseUrl: ${Media__PublicBaseUrl}
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+    networks:
+      - internal
+      - edge
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  public:
+    build:
+      context: ..
+      dockerfile: apps/public/Dockerfile
+    image: taklifnoma-public:latest
+    restart: unless-stopped
+    mem_limit: 384m
+    ports:
+      - "127.0.0.1:3310:3000"
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      NUXT_API_INTERNAL_BASE: ${NUXT_API_INTERNAL_BASE:-http://api:8080}
+      NUXT_PUBLIC_SITE_URL: ${NUXT_PUBLIC_SITE_URL:-https://taklif.2007.uz}
+      PORT: 3000
+    networks:
+      - edge
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  internal:
+    internal: true
+  edge:
+
+volumes:
+  taklifnoma_pg:
+  taklifnoma_media:

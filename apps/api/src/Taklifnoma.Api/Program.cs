@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Mvc;
 using Taklifnoma.Api.Middleware;
 using Taklifnoma.Infrastructure;
 using Taklifnoma.Infrastructure.Identity;
+using Taklifnoma.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -150,6 +152,20 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
     Predicate = registration => registration.Tags.Contains(DependencyInjection.ReadyTag),
 });
+
+if (args.Contains("--migrate"))
+{
+    using var scope = app.Services.CreateScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    app.Logger.LogInformation("Applying EF Core migrations...");
+    await dbContext.Database.MigrateAsync();
+    app.Logger.LogInformation("EF Core migrations applied successfully.");
+
+    var seeder = scope.ServiceProvider.GetRequiredService<IdentitySeeder>();
+    await seeder.SeedAsync();
+    app.Logger.LogInformation("Identity seeding completed.");
+    return;
+}
 
 // Seed roles and initial super-admin if configured
 try

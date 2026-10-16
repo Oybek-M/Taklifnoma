@@ -1,0 +1,34 @@
+# Git
+.git
+.gitignore
+
+# Dependencies
+**/node_modules/
+**/.pnpm-store/
+
+# .NET build artifacts
+**/bin/
+**/obj/
+**/.vs/
+**/TestResults/
+
+# Nuxt build artifacts and local storage
+**/.nuxt/
+**/.output/
+**/.data/
+**/dist/
+
+# Logs and coverage
+**/coverage/
+**/*.log
+
+# Environment files
+.env
+.env.*
+!.env.example
+!.env*.example
+!*.example
+
+# Docs and tasks
+tasks/
+docs/
