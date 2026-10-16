@@ -59,7 +59,7 @@ export const heroDefinition = defineSection({
     {
       key: 'showDate',
       type: 'switch',
-      label: { 'uz-Latn': 'Sanani ko\'rsatish', 'uz-Cyrl': 'Санани кўрсатиш', 'ru': 'Показывать дату', 'en': 'Show date' },
+      label: { 'uz-Latn': 'Sanani koʻrsatish', 'uz-Cyrl': 'Санани кўрсатиш', 'ru': 'Показывать дату', 'en': 'Show date' },
     },
   ],
   styleOptions: ['bg', 'pad', 'align', 'anim', 'divider'],
@@ -104,7 +104,7 @@ export const bismillahDefinition = defineSection({
     {
       key: 'showTranslation',
       type: 'switch',
-      label: { 'uz-Latn': 'Tarjimani ko\'rsatish', 'uz-Cyrl': 'Таржимани кўрсатиш', 'ru': 'Показывать перевод', 'en': 'Show translation' },
+      label: { 'uz-Latn': 'Tarjimani koʻrsatish', 'uz-Cyrl': 'Таржимани кўрсатиш', 'ru': 'Показывать перевод', 'en': 'Show translation' },
     },
   ],
   styleOptions: ['bg', 'pad', 'align', 'anim', 'divider'],
@@ -180,7 +180,7 @@ export const invitationTextDefinition = defineSection({
         'en': 'Dear {guest}!',
       },
       body: {
-        'uz-Latn': 'Sizni {people.groom}ning to\'yi munosabati bilan {date} kuni beriladigan marosimga taklif etamiz. Tashrifingiz biz uchun katta sharafdir.',
+        'uz-Latn': 'Sizni {people.groom}ning toʻyi munosabati bilan {date} kuni beriladigan marosimga taklif etamiz. Tashrifingiz biz uchun katta sharafdir.',
         'uz-Cyrl': 'Сизни {people.groom}нинг тўйи муносабати билан {date} куни бериладиган маросимга таклиф этамиз. Ташрифингиз биз учун катта шарафдир.',
         'ru': 'Приглашаем вас на торжество по случаю бракосочетания {people.groom} и {people.bride}, которое состоится {date}. Будем рады видеть вас среди наших гостей.',
         'en': 'We cordially invite you to celebrate the wedding of {people.groom} and {people.bride} on {date}. Your presence will be our greatest pleasure.',
@@ -217,7 +217,7 @@ export const familiesDefinition = defineSection({
     {
       key: 'showMembers',
       type: 'switch',
-      label: { 'uz-Latn': 'A\'zolarni ko\'rsatish', 'uz-Cyrl': 'Аъзоларни кўрсатиш', 'ru': 'Показывать членов семьи', 'en': 'Show members' },
+      label: { 'uz-Latn': 'Aʼzolarni koʻrsatish', 'uz-Cyrl': 'Аъзоларни кўрсатиш', 'ru': 'Показывать членов семьи', 'en': 'Show members' },
     },
   ],
   styleOptions: ['bg', 'pad', 'align', 'anim', 'divider'],
@@ -285,7 +285,7 @@ export const countdownDefinition = defineSection({
     },
     props: {
       title: {
-        'uz-Latn': 'To\'ygacha qoldi',
+        'uz-Latn': 'Toʻygacha qoldi',
         'uz-Cyrl': 'Тўйгача қолди',
         'ru': 'До торжества осталось',
         'en': 'Countdown',
@@ -321,7 +321,7 @@ export const programDefinition = defineSection({
     {
       key: 'showVenue',
       type: 'switch',
-      label: { 'uz-Latn': 'Manzilni ko\'rsatish', 'uz-Cyrl': 'Манзилни кўрсатиш', 'ru': 'Показывать место', 'en': 'Show venue' },
+      label: { 'uz-Latn': 'Manzilni koʻrsatish', 'uz-Cyrl': 'Манзилни кўрсатиш', 'ru': 'Показывать место', 'en': 'Show venue' },
     },
   ],
   styleOptions: ['bg', 'pad', 'align', 'anim', 'divider'],
@@ -437,7 +437,7 @@ export const galleryDefinition = defineSection({
     {
       key: 'lightbox',
       type: 'switch',
-      label: { 'uz-Latn': 'Katta o\'lchamda ochish', 'uz-Cyrl': 'Катта ўлчамда очиш', 'ru': 'Увеличение фото', 'en': 'Lightbox' },
+      label: { 'uz-Latn': 'Katta oʻlchamda ochish', 'uz-Cyrl': 'Катта ўлчамда очиш', 'ru': 'Увеличение фото', 'en': 'Lightbox' },
     },
   ],
   styleOptions: ['bg', 'pad', 'align', 'anim', 'divider'],
@@ -589,7 +589,7 @@ export const wishesDefinition = defineSection({
 export const contactsDefinition = defineSection({
   type: 'contacts',
   label: {
-    'uz-Latn': 'Bog\'lanish',
+    'uz-Latn': 'Bogʻlanish',
     'uz-Cyrl': 'Боғланиш',
     'ru': 'Контакты',
     'en': 'Contacts',
@@ -620,7 +620,7 @@ export const contactsDefinition = defineSection({
     },
     props: {
       title: {
-        'uz-Latn': 'Bog\'lanish',
+        'uz-Latn': 'Bogʻlanish',
         'uz-Cyrl': 'Боғланиш',
         'ru': 'Контакты',
         'en': 'Contacts',
@@ -707,7 +707,7 @@ export const footerDefinition = defineSection({
     {
       key: 'showBranding',
       type: 'switch',
-      label: { 'uz-Latn': 'Brendni ko\'rsatish', 'uz-Cyrl': 'Брендни кўрсатиш', 'ru': 'Показывать брендинг', 'en': 'Show branding' },
+      label: { 'uz-Latn': 'Brendni koʻrsatish', 'uz-Cyrl': 'Брендни кўрсатиш', 'ru': 'Показывать брендинг', 'en': 'Show branding' },
     },
   ],
   styleOptions: ['bg', 'pad', 'align', 'anim', 'divider'],

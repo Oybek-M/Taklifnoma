@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { formatDate } from '../../datetime/format.js'
+import { ORNAMENTS } from '../../theme/ornaments.js'
 import { useRendererContext } from '../context.js'
 
 const emit = defineEmits<{
@@ -45,6 +46,28 @@ const buttonText = computed(() => {
 })
 
 const coverStyle = computed(() => cover.value?.style ?? 'envelope')
+
+const ornamentSvg = computed(() => {
+  const ornamentId = ctx.doc.theme.ornament
+  if (ornamentId && ORNAMENTS[ornamentId]) {
+    return ORNAMENTS[ornamentId].svg
+  }
+  return null
+})
+
+const monogram = computed(() => {
+  if (ctx.doc.kind === 'wedding') {
+    const groom = ctx.resolve('{people.groom}').trim()
+    const bride = ctx.resolve('{people.bride}').trim()
+    const g = groom.charAt(0).toUpperCase()
+    const b = bride.charAt(0).toUpperCase()
+    if (g && b) return `${g} & ${b}`
+    if (g || b) return g || b
+  }
+  const celebrant = ctx.resolve('{people.celebrant}').trim()
+  const c = celebrant.charAt(0).toUpperCase()
+  return c || '✦'
+})
 
 function lockScroll() {
   if (typeof document !== 'undefined') {
@@ -114,12 +137,35 @@ onUnmounted(() => {
     <!-- Envelope Style -->
     <template v-if="coverStyle === 'envelope'">
       <div class="tk-envelope-box">
-        <div class="tk-envelope-flap" />
+        <div class="tk-envelope-flap">
+          <svg
+            class="tk-flap-svg"
+            viewBox="0 0 400 80"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M 0 0 L 200 80 L 400 0 Z"
+              fill="var(--tk-color-surface, #ffffff)"
+              stroke="color-mix(in srgb, var(--tk-color-primary, #8c6a2b) 35%, transparent)"
+              stroke-width="1"
+            />
+          </svg>
+          <div class="tk-envelope-seal">
+            <span>{{ monogram }}</span>
+          </div>
+        </div>
         <div class="tk-envelope-body">
           <div
             class="tk-cover-card"
             @click.stop
           >
+            <div
+              v-if="ornamentSvg"
+              class="tk-cover-ornament"
+              aria-hidden="true"
+              v-html="ornamentSvg"
+            />
             <p
               v-if="guestText"
               class="tk-cover-guest"
@@ -155,6 +201,12 @@ onUnmounted(() => {
         class="tk-cover-card tk-curtain-card"
         @click.stop
       >
+        <div
+          v-if="ornamentSvg"
+          class="tk-cover-ornament"
+          aria-hidden="true"
+          v-html="ornamentSvg"
+        />
         <p
           v-if="guestText"
           class="tk-cover-guest"
@@ -186,6 +238,12 @@ onUnmounted(() => {
         class="tk-cover-card"
         @click.stop
       >
+        <div
+          v-if="ornamentSvg"
+          class="tk-cover-ornament"
+          aria-hidden="true"
+          v-html="ornamentSvg"
+        />
         <p
           v-if="guestText"
           class="tk-cover-guest"
@@ -232,7 +290,7 @@ onUnmounted(() => {
 
 .tk-cover-card {
   background-color: var(--tk-color-surface, #ffffff);
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid color-mix(in srgb, var(--tk-color-primary, #8c6a2b) 35%, transparent);
   border-radius: var(--tk-radius, 16px);
   padding: 2.5rem 1.75rem;
   max-width: 400px;
@@ -244,6 +302,22 @@ onUnmounted(() => {
   align-items: center;
   gap: 1rem;
   z-index: 10;
+}
+
+.tk-cover-ornament {
+  width: 60%;
+  max-width: 220px;
+  color: var(--tk-color-primary, #8c6a2b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.25rem;
+}
+
+.tk-cover-ornament :deep(svg) {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 .tk-cover-guest {
@@ -299,7 +373,7 @@ onUnmounted(() => {
 .tk-envelope-box {
   position: relative;
   width: 100%;
-  max-width: 440px;
+  max-width: 400px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -307,17 +381,62 @@ onUnmounted(() => {
 
 .tk-envelope-flap {
   position: absolute;
-  top: -24px;
+  top: 0;
   left: 0;
   right: 0;
-  height: 48px;
-  background-color: var(--tk-color-surface, #ffffff);
-  border-top-left-radius: 16px;
-  border-top-right-radius: 16px;
-  clip-path: polygon(0 0, 50% 100%, 100% 0);
-  transform-origin: top;
+  height: 75px;
+  transform-origin: top center;
   transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 12;
+  z-index: 15;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.12));
+  pointer-events: none;
+}
+
+.tk-flap-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.tk-envelope-seal {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--tk-color-primary, #8c6a2b);
+  color: var(--tk-color-on-primary, #ffffff);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--tk-font-display, serif);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  user-select: none;
+  border: 1px solid color-mix(in srgb, var(--tk-color-on-primary, #ffffff) 25%, transparent);
+}
+
+.tk-envelope-body {
+  width: 100%;
+  background-color: var(--tk-color-surface, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--tk-color-primary, #8c6a2b) 35%, transparent);
+  border-radius: var(--tk-radius, 16px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.tk-cover-envelope .tk-cover-card {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 3.5rem 1.75rem 2.25rem;
+  max-width: 100%;
 }
 
 .is-animating.tk-cover-envelope .tk-envelope-flap {

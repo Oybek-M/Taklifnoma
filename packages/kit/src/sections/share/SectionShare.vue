@@ -3,6 +3,7 @@ import type { ShareSection } from '../../schema/index.js'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRendererContext } from '../../render/context.js'
 import SectionShell from '../../render/SectionShell.vue'
+import TkIcon from '../../render/TkIcon.vue'
 
 const props = defineProps<{
   section: ShareSection
@@ -120,7 +121,8 @@ function handleCloseQr() {
             rel="noopener noreferrer"
             class="tk-btn tk-btn-tg"
           >
-            ✈️ {{ ctx.ui.shareTelegram }}
+            <TkIcon name="telegram" />
+            <span>{{ ctx.ui.shareTelegram }}</span>
           </a>
 
           <a
@@ -130,7 +132,8 @@ function handleCloseQr() {
             rel="noopener noreferrer"
             class="tk-btn tk-btn-wa"
           >
-            💬 {{ ctx.ui.shareWhatsApp }}
+            <TkIcon name="whatsapp" />
+            <span>{{ ctx.ui.shareWhatsApp }}</span>
           </a>
 
           <button
@@ -139,7 +142,8 @@ function handleCloseQr() {
             class="tk-btn tk-btn-copy"
             @click="handleCopy"
           >
-            📋 {{ copied ? ctx.ui.shareCopied : ctx.ui.shareCopy }}
+            <TkIcon name="copy" />
+            <span>{{ copied ? ctx.ui.shareCopied : ctx.ui.shareCopy }}</span>
           </button>
 
           <button
@@ -148,7 +152,8 @@ function handleCloseQr() {
             class="tk-btn tk-btn-qr"
             @click="handleOpenQr"
           >
-            📱 {{ ctx.ui.shareQr }}
+            <TkIcon name="qr" />
+            <span>{{ ctx.ui.shareQr }}</span>
           </button>
         </template>
       </div>
@@ -209,6 +214,7 @@ function handleCloseQr() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   padding: 0.5rem 1rem;
   font-family: var(--tk-font-body);
   font-size: 0.875rem;

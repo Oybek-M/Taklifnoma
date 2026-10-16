@@ -3,6 +3,7 @@ import type { ContactsSection } from '../../schema/index.js'
 import { computed } from 'vue'
 import { useRendererContext } from '../../render/context.js'
 import SectionShell from '../../render/SectionShell.vue'
+import TkIcon from '../../render/TkIcon.vue'
 
 const props = defineProps<{
   section: ContactsSection
@@ -51,7 +52,8 @@ const contacts = computed(() => ctx.doc.event.contacts ?? [])
               :href="`tel:${contact.phone}`"
               class="tk-btn tk-btn-phone"
             >
-              📞 {{ contact.phone }}
+              <TkIcon name="phone" />
+              <span>{{ contact.phone }}</span>
             </a>
 
             <a
@@ -61,7 +63,8 @@ const contacts = computed(() => ctx.doc.event.contacts ?? [])
               rel="noopener noreferrer"
               class="tk-btn tk-btn-tg"
             >
-              ✈️ @{{ contact.telegram }}
+              <TkIcon name="telegram" />
+              <span>@{{ contact.telegram }}</span>
             </a>
           </div>
         </div>
@@ -119,6 +122,7 @@ const contacts = computed(() => ctx.doc.event.contacts ?? [])
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   padding: 0.5rem 1rem;
   font-family: var(--tk-font-body);
   font-size: 0.875rem;

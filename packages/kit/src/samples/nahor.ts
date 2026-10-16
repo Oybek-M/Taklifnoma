@@ -26,7 +26,7 @@ export const SAMPLE_NAHOR: InvitationDocument = {
   },
   event: {
     title: {
-      'uz-Latn': 'Anvar va Malikaning to\'y marosimi',
+      'uz-Latn': 'Anvar va Malikaning toʻy marosimi',
       'uz-Cyrl': 'Анвар ва Маликанинг тўй маросими',
       'ru': 'Свадебное торжество Анвара и Малики',
       'en': 'Wedding of Anvar & Malika',
@@ -94,21 +94,21 @@ export const SAMPLE_NAHOR: InvitationDocument = {
         end: '2026-10-24T09:00:00+05:00',
         venue: {
           name: {
-            'uz-Latn': 'Yakkasaroy to\'yxonasi',
+            'uz-Latn': 'Yakkasaroy toʻyxonasi',
             'uz-Cyrl': 'Яккасарой тўйхонаси',
             'ru': 'Ресторан Яккасарой',
             'en': 'Yakkasaroy Hall',
           },
           address: {
-            'uz-Latn': 'Toshkent sh., Shota Rustaveli ko\'chasi, 12-uy',
+            'uz-Latn': 'Toshkent sh., Shota Rustaveli koʻchasi, 12-uy',
             'uz-Cyrl': 'Тошкент ш., Шота Руставели кўчаси, 12-уй',
             'ru': 'г. Ташкент, ул. Шота Руставели, 12',
             'en': '12 Shota Rustaveli St, Tashkent',
           },
           landmark: {
-            'uz-Latn': 'Mo\'ljal: Grand Mir mehmonxonasi ro\'parasi',
-            'uz-Cyrl': 'Мўлжал: Grand Mir меҳмонхонаси рўпараси',
-            'ru': 'Ориентир: напротив отеля Grand Mir',
+            'uz-Latn': 'Grand Mir mehmonxonasi roʻparasi',
+            'uz-Cyrl': 'Grand Mir меҳмонхонаси рўпараси',
+            'ru': 'напротив отеля Grand Mir',
             'en': 'Near Grand Mir Hotel',
           },
           geo: { lat: 41.285833, lon: 69.262778 },
@@ -162,7 +162,7 @@ export const SAMPLE_NAHOR: InvitationDocument = {
           'en': '{people.groom} & {people.bride}',
         },
         subtitle: {
-          'uz-Latn': 'To\'y tantanasi',
+          'uz-Latn': 'Toʻy tantanasi',
           'uz-Cyrl': 'Тўй тантанаси',
           'ru': 'Свадебное торжество',
           'en': 'Wedding celebration',
@@ -191,14 +191,14 @@ export const SAMPLE_NAHOR: InvitationDocument = {
           'en': 'Dear {guest}!',
         },
         body: {
-          'uz-Latn': 'Sizni farzandlarimiz Anvar va Malikaning to\'y munosabati bilan yoziladigan nahorgi osh dasturxoniga lutfan taklif etamiz. Tashrifingiz quvonchimizga quvonch bag\'ishlaydi.',
-          'uz-Cyrl': 'Сизни фарзандларимиз Анвар ва Маликанинг тўй муносабати билан ёзиладиган наҳорги ош дастурхонига лутфан таклиф этамиз. Ташрифингиз қувончимизга қувонч бағишлайди.',
+          'uz-Latn': 'Sizni farzandlarimiz Anvar va Malikaning toʻy munosabati bilan yoziladigan nahorgi osh dasturxoniga lutfan taklif etamiz. Tashrifingiz bizga katta quvonch bagʻishlaydi.',
+          'uz-Cyrl': 'Сизни фарзандларимиз Анвар ва Маликанинг тўй муносабати билан ёзиладиган наҳорги ош дастурхонига лутфан таклиф этамиз. Ташрифингиз бизга катта қувонч бағишлайди.',
           'ru': 'С радостью приглашаем вас разделить с нами счастье создания новой семьи наших детей Анвара и Малики на праздничном утреннем плове.',
           'en': 'We warmly invite you to share our joy at the wedding celebration of our children Anvar and Malika.',
         },
         signature: {
           'uz-Latn': 'Hurmat bilan, Karimovlar va Rahimovlar oilasi',
-          'uz-Cyrl': 'Ҳурмат билан, Каримовлар ва Раҳимовlar oilasi',
+          'uz-Cyrl': 'Ҳурмат билан, Каримовлар ва Раҳимовлар оиласи',
           'ru': 'С уважением, семьи Каримовых и Рахимовых',
           'en': 'With respect, the Karimov and Rahimov families',
         },
@@ -264,7 +264,7 @@ export const SAMPLE_NAHOR: InvitationDocument = {
           'en': 'RSVP',
         },
         note: {
-          'uz-Latn': 'Iltimos, tashrifingizni oldindan ma\'lum qiling',
+          'uz-Latn': 'Iltimos, tashrifingizni oldindan maʼlum qiling',
           'uz-Cyrl': 'Илтимос, ташрифингизни олдиндан маълум қилинг',
           'ru': 'Пожалуйста, подтвердите участие заранее',
           'en': 'Please let us know if you can attend',
@@ -308,7 +308,7 @@ export const SAMPLE_NAHOR: InvitationDocument = {
       },
       props: {
         title: {
-          'uz-Latn': 'Savollar bo\'yicha',
+          'uz-Latn': 'Savollar boʻyicha',
           'uz-Cyrl': 'Саволлар бўйича',
           'ru': 'По вопросам',
           'en': 'Any questions',
@@ -351,7 +351,7 @@ export const SAMPLE_NAHOR: InvitationDocument = {
       },
       props: {
         text: {
-          'uz-Latn': 'Sizni to\'yimizda ko\'rishdan behad mamnun bo\'lamiz!',
+          'uz-Latn': 'Sizni toʻyimizda koʻrishdan behad mamnun boʻlamiz!',
           'uz-Cyrl': 'Сизни тўйимизда кўришдан беҳад мамнун бўламиз!',
           'ru': 'Будем искренне рады видеть вас на нашем торжестве!',
           'en': 'We look forward to seeing you at our wedding!',

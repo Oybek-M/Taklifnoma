@@ -5,6 +5,7 @@ import { googleCalendarUrl } from '../../links/calendar.js'
 import { getMapLinks } from '../../links/maps.js'
 import { useRendererContext } from '../../render/context.js'
 import SectionShell from '../../render/SectionShell.vue'
+import TkIcon from '../../render/TkIcon.vue'
 
 const props = defineProps<{
   section: VenueSection
@@ -95,7 +96,8 @@ function getCalendarHref(part: Part) {
                 :href="`tel:${part.venue.phone}`"
                 class="tk-phone-link"
               >
-                📞 {{ part.venue.phone }}
+                <TkIcon name="phone" />
+                <span>{{ part.venue.phone }}</span>
               </a>
             </p>
           </div>
@@ -110,7 +112,8 @@ function getCalendarHref(part: Part) {
                 rel="noopener noreferrer"
                 class="tk-btn tk-btn-map tk-btn-yandex"
               >
-                {{ ctx.ui.mapYandex }}
+                <TkIcon name="map-pin" />
+                <span>{{ ctx.ui.mapYandex }}</span>
               </a>
 
               <a
@@ -120,7 +123,8 @@ function getCalendarHref(part: Part) {
                 rel="noopener noreferrer"
                 class="tk-btn tk-btn-map tk-btn-google"
               >
-                {{ ctx.ui.mapGoogle }}
+                <TkIcon name="map-pin" />
+                <span>{{ ctx.ui.mapGoogle }}</span>
               </a>
 
               <a
@@ -130,7 +134,8 @@ function getCalendarHref(part: Part) {
                 rel="noopener noreferrer"
                 class="tk-btn tk-btn-map tk-btn-2gis"
               >
-                {{ ctx.ui.mapTwoGis }}
+                <TkIcon name="map-pin" />
+                <span>{{ ctx.ui.mapTwoGis }}</span>
               </a>
             </template>
 
@@ -141,7 +146,8 @@ function getCalendarHref(part: Part) {
               rel="noopener noreferrer"
               class="tk-btn tk-btn-calendar"
             >
-              📅 {{ ctx.ui.addToCalendar }}
+              <TkIcon name="calendar" />
+              <span>{{ ctx.ui.addToCalendar }}</span>
             </a>
           </div>
         </div>
@@ -239,6 +245,9 @@ function getCalendarHref(part: Part) {
 }
 
 .tk-phone-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   color: var(--tk-color-primary);
   text-decoration: none;
   font-weight: 500;
@@ -259,6 +268,7 @@ function getCalendarHref(part: Part) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   padding: 0.5rem 1rem;
   font-family: var(--tk-font-body);
   font-size: 0.875rem;

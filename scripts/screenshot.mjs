@@ -1,4 +1,4 @@
-import { spawn, execSync } from 'node:child_process'
+import { execSync, spawn } from 'node:child_process'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { chromium } from 'playwright-core'
@@ -50,6 +50,133 @@ function stopServer(child) {
   }
 }
 
+async function assertRootOpacity(page) {
+  const rootOpacity = await page.evaluate(() => {
+    const root = document.querySelector('.tk-root')
+    return root ? window.getComputedStyle(root).opacity : null
+  })
+  if (rootOpacity !== '1') {
+    throw new Error(`Guard 1 failed: .tk-root opacity is "${rootOpacity}" (expected "1")`)
+  }
+}
+
+async function assertCoverShot(page) {
+  await assertRootOpacity(page)
+
+  const coverCheck = await page.evaluate(() => {
+    const btn = document.querySelector('.tk-cover-button, .tk-cover-btn')
+    if (!btn) return { ok: false, reason: 'Cover button not found' }
+    const rect = btn.getBoundingClientRect()
+    const cs = window.getComputedStyle(btn)
+    if (rect.width === 0 || rect.height === 0 || cs.visibility === 'hidden' || cs.display === 'none') {
+      return { ok: false, reason: 'Cover button is not visible' }
+    }
+
+    const centerX = Math.floor(window.innerWidth / 2)
+    const centerY = Math.floor(window.innerHeight / 2)
+    const el = document.elementFromPoint(centerX, centerY)
+    if (!el) return { ok: false, reason: 'No element at center point' }
+    const card = el.closest('.tk-cover-card')
+    if (!card) {
+      return {
+        ok: false,
+        reason: `Center element is not inside .tk-cover-card (hit <${el.tagName.toLowerCase()} class="${el.className}"> at ${centerX},${centerY})`,
+      }
+    }
+    return { ok: true }
+  })
+
+  if (!coverCheck.ok) {
+    throw new Error(`Guard 2 failed: ${coverCheck.reason}`)
+  }
+}
+
+async function assertFullShot(page) {
+  await assertRootOpacity(page)
+
+  // Scroll through the page in steps so every IntersectionObserver fires
+  await page.evaluate(async () => {
+    const totalHeight = document.body.scrollHeight
+    const step = 200
+    for (let y = 0; y < totalHeight; y += step) {
+      window.scrollTo(0, y)
+      await new Promise(r => setTimeout(r, 60))
+    }
+    window.scrollTo(0, totalHeight)
+    await new Promise(r => setTimeout(r, 100))
+    window.scrollTo(0, 0)
+    await new Promise(r => setTimeout(r, 100))
+  })
+
+  // Wait for transitions to finish
+  await page.waitForTimeout(600)
+
+  // Assert that every .tk-section has computed opacity === '1' and height > 0
+  const sectionCheck = await page.evaluate(() => {
+    const sections = Array.from(document.querySelectorAll('.tk-section'))
+    if (sections.length === 0) {
+      return { ok: false, reason: 'No .tk-section elements found' }
+    }
+    for (let i = 0; i < sections.length; i++) {
+      const s = sections[i]
+      const cs = window.getComputedStyle(s)
+      const rect = s.getBoundingClientRect()
+      if (cs.opacity !== '1') {
+        return { ok: false, reason: `Section #${i} (${s.className}) computed opacity is "${cs.opacity}"` }
+      }
+      if (rect.height <= 0) {
+        return { ok: false, reason: `Section #${i} (${s.className}) computed height is ${rect.height}` }
+      }
+    }
+    return { ok: true, count: sections.length }
+  })
+
+  if (!sectionCheck.ok) {
+    throw new Error(`Guard 3 failed: ${sectionCheck.reason}`)
+  }
+}
+
+async function verifyAndSampleColors(page, filePath, fileName) {
+  const buf = fs.readFileSync(filePath)
+  const dataUrl = `data:image/png;base64,${buf.toString('base64')}`
+
+  const info = await page.evaluate(async (url) => {
+    return new Promise((resolve, reject) => {
+      const img = new Image()
+      img.onload = () => {
+        const width = img.naturalWidth || img.width
+        const height = img.naturalHeight || img.height
+        const canvas = document.createElement('canvas')
+        canvas.width = width
+        canvas.height = height
+        const ctx = canvas.getContext('2d', { willReadFrequently: true })
+        ctx.drawImage(img, 0, 0)
+
+        const grid = 32
+        const colorSet = new Set()
+        for (let gy = 0; gy < grid; gy++) {
+          const y = Math.floor((gy + 0.5) * (height / grid))
+          for (let gx = 0; gx < grid; gx++) {
+            const x = Math.floor((gx + 0.5) * (width / grid))
+            const [r, g, b, a] = ctx.getImageData(x, y, 1, 1).data
+            colorSet.add(`${r},${g},${b},${a}`)
+          }
+        }
+        resolve({ width, height, colors: colorSet.size })
+      }
+      img.onerror = () => reject(new Error('Failed to load image in canvas'))
+      img.src = url
+    })
+  }, dataUrl)
+
+  if (info.colors < 3) {
+    throw new Error(`Guard 4 failed: ${fileName} is blank (only ${info.colors} distinct colors found in 32x32 grid)`)
+  }
+
+  console.log(`ok ${fileName} ${info.width}x${info.height} colors=${info.colors}`)
+  return info
+}
+
 async function run() {
   let serverProcess = null
   const previewUrl = `${BASE_URL}/__preview`
@@ -83,7 +210,7 @@ async function run() {
     })
 
     for (const preset of PRESETS) {
-      console.log(`Capturing mobile screenshots for ${preset}...`)
+      console.log(`Processing mobile screenshots for ${preset}...`)
       const context = await browser.newContext({
         viewport: { width: 390, height: 844 },
         deviceScaleFactor: 2,
@@ -97,10 +224,15 @@ async function run() {
       const btn = page.locator('.tk-cover-button, .tk-cover-btn').first()
       await btn.waitFor({ state: 'visible' })
 
-      // 1. Cover screenshot before click
-      const coverPath = path.join(outDir, `${preset}-cover.png`)
+      // Guard 1 & 2 before cover screenshot
+      await assertCoverShot(page)
+
+      // 1. Cover screenshot
+      const coverFileName = `${preset}-cover.png`
+      const coverPath = path.join(outDir, coverFileName)
       await page.screenshot({ path: coverPath })
-      console.log(`Saved: ${coverPath}`)
+      // Guard 4
+      await verifyAndSampleColors(page, coverPath, coverFileName)
 
       // Click cover button
       await btn.click()
@@ -108,24 +240,21 @@ async function run() {
       // Wait 3s per spec
       await page.waitForTimeout(3000)
 
-      // Scroll down and up to trigger IntersectionObservers on all sections
-      await page.evaluate(async () => {
-        window.scrollTo(0, document.body.scrollHeight)
-        await new Promise(r => setTimeout(r, 400))
-        window.scrollTo(0, 0)
-      })
-      await page.waitForTimeout(400)
+      // Guard 1 & 3 before full screenshot
+      await assertFullShot(page)
 
-      // 2. Full-page screenshot after click
-      const fullPath = path.join(outDir, `${preset}-full.png`)
+      // 2. Full-page screenshot
+      const fullFileName = `${preset}-full.png`
+      const fullPath = path.join(outDir, fullFileName)
       await page.screenshot({ path: fullPath, fullPage: true })
-      console.log(`Saved: ${fullPath}`)
+      // Guard 4
+      await verifyAndSampleColors(page, fullPath, fullFileName)
 
       await context.close()
     }
 
     // Desktop screenshot for oltin-islimi at 1280x800
-    console.log('Capturing desktop screenshot for oltin-islimi...')
+    console.log('Processing desktop screenshot for oltin-islimi...')
     const desktopContext = await browser.newContext({
       viewport: { width: 1280, height: 800 },
       deviceScaleFactor: 2,
@@ -142,20 +271,17 @@ async function run() {
 
     await desktopPage.waitForTimeout(3000)
 
-    // Scroll down and up
-    await desktopPage.evaluate(async () => {
-      window.scrollTo(0, document.body.scrollHeight)
-      await new Promise(r => setTimeout(r, 400))
-      window.scrollTo(0, 0)
-    })
-    await desktopPage.waitForTimeout(400)
+    // Guard 1 & 3 before full desktop screenshot
+    await assertFullShot(desktopPage)
 
-    const desktopPath = path.join(outDir, 'oltin-islimi-desktop.png')
+    const desktopFileName = 'oltin-islimi-desktop.png'
+    const desktopPath = path.join(outDir, desktopFileName)
     await desktopPage.screenshot({ path: desktopPath, fullPage: true })
-    console.log(`Saved: ${desktopPath}`)
+    // Guard 4
+    await verifyAndSampleColors(desktopPage, desktopPath, desktopFileName)
 
     await desktopContext.close()
-    console.log('All screenshots captured successfully!')
+    console.log('All 9 screenshots verified and captured successfully!')
   }
   finally {
     if (browser) {

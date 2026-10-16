@@ -281,24 +281,6 @@ function handleKeyDown(e: KeyboardEvent) {
   z-index: 10;
 }
 
-/* Animation styles:
-   Content is visible without JS (SSR).
-   When mounted, root gets .tk-js class, which triggers initial hidden state.
-*/
-:global(.tk-root.tk-js) .tk-anim-fade:not(.tk-in) {
-  opacity: 0;
-}
-
-:global(.tk-root.tk-js) .tk-anim-fade-up:not(.tk-in) {
-  opacity: 0;
-  transform: translateY(var(--tk-motion-distance, 12px));
-}
-
-:global(.tk-root.tk-js) .tk-anim-zoom:not(.tk-in) {
-  opacity: 0;
-  transform: scale(0.96);
-}
-
 .tk-anim-fade,
 .tk-anim-fade-up,
 .tk-anim-zoom {
@@ -315,6 +297,34 @@ function handleKeyDown(e: KeyboardEvent) {
 @media (prefers-reduced-motion: reduce) {
   .tk-anim-fade-up,
   .tk-anim-zoom {
+    transform: none !important;
+  }
+}
+</style>
+
+<style>
+/* Animation styles:
+   Content is visible without JS (SSR).
+   When mounted, root gets .tk-js class, which triggers initial hidden state.
+   Non-scoped style block ensures .tk-root.tk-js is not transformed into a root opacity:0 rule.
+*/
+.tk-root.tk-js .tk-anim-fade:not(.tk-in) {
+  opacity: 0;
+}
+
+.tk-root.tk-js .tk-anim-fade-up:not(.tk-in) {
+  opacity: 0;
+  transform: translateY(var(--tk-motion-distance, 12px));
+}
+
+.tk-root.tk-js .tk-anim-zoom:not(.tk-in) {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-root.tk-js .tk-anim-fade-up:not(.tk-in),
+  .tk-root.tk-js .tk-anim-zoom:not(.tk-in) {
     transform: none !important;
   }
 }
