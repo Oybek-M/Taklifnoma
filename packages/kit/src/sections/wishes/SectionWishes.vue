@@ -2,7 +2,7 @@
 import type { ServiceError, WishInput, WishItem } from '../../render/services.js'
 import type { WishesSection } from '../../schema/index.js'
 import { computed, onMounted, ref } from 'vue'
-import { formatDate } from '../../datetime/format.js'
+import { formatShortDate } from '../../datetime/format.js'
 import { useRendererContext } from '../../render/context.js'
 import SectionShell from '../../render/SectionShell.vue'
 
@@ -59,7 +59,7 @@ function mapServiceError(err: unknown): string {
 
 function formatWishDate(iso: string): string {
   try {
-    return formatDate(iso, ctx.locale)
+    return formatShortDate(iso, ctx.locale)
   }
   catch {
     return ''
@@ -403,12 +403,14 @@ onMounted(() => {
   border-radius: var(--tk-radius);
   border: 1px solid color-mix(in srgb, var(--tk-color-primary) 18%, transparent);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  text-align: left;
 }
 
 .tk-wishes-field {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
+  text-align: left;
 }
 
 .tk-wishes-label-row {
@@ -422,6 +424,7 @@ onMounted(() => {
   font-size: var(--tk-text-0);
   font-weight: 500;
   color: var(--tk-color-text);
+  text-align: left;
 }
 
 .tk-wishes-counter {
@@ -460,7 +463,7 @@ onMounted(() => {
 }
 
 .tk-wishes-checkbox-label {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   font-family: var(--tk-font-body);
@@ -468,6 +471,7 @@ onMounted(() => {
   color: var(--tk-color-text);
   cursor: pointer;
   user-select: none;
+  text-align: left;
 }
 
 .tk-wishes-checkbox {
@@ -584,14 +588,16 @@ onMounted(() => {
   border-radius: var(--tk-radius);
   border: 1px solid color-mix(in srgb, var(--tk-color-muted) 15%, transparent);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  text-align: left;
 }
 
 .tk-wish-card-header {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem;
-  margin-bottom: 0.375rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  margin-bottom: 0.5rem;
+  text-align: left;
 }
 
 .tk-wish-author {
@@ -599,12 +605,20 @@ onMounted(() => {
   font-size: var(--tk-text-0);
   font-weight: 600;
   color: var(--tk-color-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  text-align: left;
 }
 
 .tk-wish-date {
   font-size: 0.75rem;
   color: var(--tk-color-muted);
   white-space: nowrap;
+  text-align: left;
 }
 
 .tk-wish-message {
@@ -615,6 +629,7 @@ onMounted(() => {
   margin: 0;
   white-space: pre-wrap;
   word-break: break-word;
+  text-align: left;
 }
 
 .tk-wishes-pagination {

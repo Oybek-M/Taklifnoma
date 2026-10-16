@@ -38,6 +38,26 @@ export function formatDateTime(iso: string, locale: Locale): string {
   return `${formatDate(iso, locale)}, ${formatTime(iso)}`
 }
 
+export function formatShortDate(iso: string, locale: Locale): string {
+  const parts = toTashkentParts(iso)
+  const monthList = MONTHS[locale]
+  const monthName = monthList[parts.month - 1] ?? ''
+  const shortMonth = monthName.slice(0, 3).toLowerCase()
+
+  switch (locale) {
+    case 'uz-Latn':
+      return `${parts.day}-${shortMonth}`
+    case 'uz-Cyrl':
+      return `${parts.day}-${shortMonth}`
+    case 'ru':
+      return `${parts.day} ${shortMonth}`
+    case 'en': {
+      const enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+      return `${enMonths[parts.month - 1]} ${parts.day}`
+    }
+  }
+}
+
 export function formatDeadline(iso: string, locale: Locale): string {
   const normalized = iso.includes('T') ? iso : `${iso}T00:00:00+05:00`
   const parts = toTashkentParts(normalized)

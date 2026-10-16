@@ -159,6 +159,9 @@ async function assertFullShot(page) {
       if (rect.height <= 0) {
         return { ok: false, reason: `Section #${i} (${s.className}) computed height is ${rect.height}` }
       }
+      if (s.scrollWidth > s.clientWidth) {
+        return { ok: false, reason: `Section #${i} (${s.className}) overflows horizontally: scrollWidth (${s.scrollWidth}) > clientWidth (${s.clientWidth})` }
+      }
     }
     return { ok: true, count: sections.length }
   })
@@ -225,12 +228,18 @@ async function captureT014Screenshots(browser) {
     const btn = page.locator('.tk-cover-button, .tk-cover-btn').first()
     await btn.waitFor({ state: 'visible' })
     await btn.click()
-    await page.waitForTimeout(1000)
+    await page.locator('.tk-cover-overlay').waitFor({ state: 'detached', timeout: 5000 })
+    await page.waitForTimeout(400)
 
     const rsvpSection = page.locator('.tk-section:has(.tk-rsvp)').first()
     await rsvpSection.scrollIntoViewIfNeeded()
     await page.waitForSelector('.tk-rsvp-form')
     await page.waitForTimeout(600)
+
+    const overflows = await rsvpSection.evaluate(el => el.scrollWidth > el.clientWidth)
+    if (overflows) {
+      throw new Error('Guard failed: RSVP section overflows horizontally (scrollWidth > clientWidth)')
+    }
 
     const formFile = 'rsvp-form.png'
     const formPath = path.join(outDirT014, formFile)
@@ -248,12 +257,18 @@ async function captureT014Screenshots(browser) {
     const btn = page.locator('.tk-cover-button, .tk-cover-btn').first()
     await btn.waitFor({ state: 'visible' })
     await btn.click()
-    await page.waitForTimeout(1000)
+    await page.locator('.tk-cover-overlay').waitFor({ state: 'detached', timeout: 5000 })
+    await page.waitForTimeout(400)
 
     const rsvpSection = page.locator('.tk-section:has(.tk-rsvp)').first()
     await rsvpSection.scrollIntoViewIfNeeded()
     await page.waitForSelector('.tk-rsvp-submitted-card')
     await page.waitForTimeout(600)
+
+    const overflows = await rsvpSection.evaluate(el => el.scrollWidth > el.clientWidth)
+    if (overflows) {
+      throw new Error('Guard failed: RSVP thank-you section overflows horizontally (scrollWidth > clientWidth)')
+    }
 
     const thankyouFile = 'rsvp-thank-you.png'
     const thankyouPath = path.join(outDirT014, thankyouFile)
@@ -271,12 +286,18 @@ async function captureT014Screenshots(browser) {
     const btn = page.locator('.tk-cover-button, .tk-cover-btn').first()
     await btn.waitFor({ state: 'visible' })
     await btn.click()
-    await page.waitForTimeout(1000)
+    await page.locator('.tk-cover-overlay').waitFor({ state: 'detached', timeout: 5000 })
+    await page.waitForTimeout(400)
 
     const rsvpSection = page.locator('.tk-section:has(.tk-rsvp)').first()
     await rsvpSection.scrollIntoViewIfNeeded()
     await page.waitForSelector('.tk-rsvp-closed-card')
     await page.waitForTimeout(600)
+
+    const overflows = await rsvpSection.evaluate(el => el.scrollWidth > el.clientWidth)
+    if (overflows) {
+      throw new Error('Guard failed: RSVP closed section overflows horizontally (scrollWidth > clientWidth)')
+    }
 
     const closedFile = 'rsvp-closed.png'
     const closedPath = path.join(outDirT014, closedFile)
@@ -294,12 +315,18 @@ async function captureT014Screenshots(browser) {
     const btn = page.locator('.tk-cover-button, .tk-cover-btn').first()
     await btn.waitFor({ state: 'visible' })
     await btn.click()
-    await page.waitForTimeout(1000)
+    await page.locator('.tk-cover-overlay').waitFor({ state: 'detached', timeout: 5000 })
+    await page.waitForTimeout(400)
 
     const wishesSection = page.locator('.tk-section:has(.tk-wishes)').first()
     await wishesSection.scrollIntoViewIfNeeded()
     await page.waitForSelector('.tk-wish-card')
     await page.waitForTimeout(600)
+
+    const overflows = await wishesSection.evaluate(el => el.scrollWidth > el.clientWidth)
+    if (overflows) {
+      throw new Error('Guard failed: Wishes section overflows horizontally (scrollWidth > clientWidth)')
+    }
 
     const wishesFile = 'wishes-list.png'
     const wishesPath = path.join(outDirT014, wishesFile)

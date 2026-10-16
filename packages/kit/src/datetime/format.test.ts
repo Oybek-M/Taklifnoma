@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatDateTime, formatTime, formatWeekday } from './format.js'
+import { formatDate, formatDateTime, formatShortDate, formatTime, formatWeekday } from './format.js'
 
 describe('Datetime Formatters', () => {
   const saturdaySample = '2026-11-21T18:00:00+05:00'
@@ -35,5 +35,12 @@ describe('Datetime Formatters', () => {
     expect(formatDateTime(saturdaySample, 'en')).toBe(
       'Saturday, 21 November 2026, 18:00',
     )
+  })
+
+  it('formatShortDate formats short date correctly', () => {
+    expect(formatShortDate(saturdaySample, 'uz-Latn')).toBe('21-noy')
+    expect(formatShortDate(saturdaySample, 'uz-Cyrl')).toBe('21-ноя')
+    expect(formatShortDate(saturdaySample, 'ru')).toBe('21 ноя')
+    expect(formatShortDate(saturdaySample, 'en')).toBe('Nov 21')
   })
 })

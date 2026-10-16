@@ -572,6 +572,7 @@ async function handleSubmit() {
   border-radius: var(--tk-radius);
   padding: 1.5rem;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  text-align: left;
 }
 
 .tk-rsvp-fieldset {
@@ -628,6 +629,7 @@ async function handleSubmit() {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
+  text-align: left;
 }
 
 .tk-rsvp-label {
@@ -635,6 +637,7 @@ async function handleSubmit() {
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--tk-color-text);
+  text-align: left;
 }
 
 .tk-required {
