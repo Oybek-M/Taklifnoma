@@ -61,7 +61,7 @@ const monogram = computed(() => {
     const bride = ctx.resolve('{people.bride}').trim()
     const g = groom.charAt(0).toUpperCase()
     const b = bride.charAt(0).toUpperCase()
-    if (g && b) return `${g} & ${b}`
+    if (g && b) return `${g}·${b}`
     if (g || b) return g || b
   }
   const celebrant = ctx.resolve('{people.celebrant}').trim()
@@ -160,18 +160,18 @@ onUnmounted(() => {
             class="tk-cover-card"
             @click.stop
           >
-            <div
-              v-if="ornamentSvg"
-              class="tk-cover-ornament"
-              aria-hidden="true"
-              v-html="ornamentSvg"
-            />
             <p
               v-if="guestText"
               class="tk-cover-guest"
             >
               {{ guestText }}
             </p>
+            <div
+              v-if="ornamentSvg"
+              class="tk-cover-ornament"
+              aria-hidden="true"
+              v-html="ornamentSvg"
+            />
             <h1 class="tk-cover-names">
               {{ namesText }}
             </h1>
@@ -201,18 +201,18 @@ onUnmounted(() => {
         class="tk-cover-card tk-curtain-card"
         @click.stop
       >
-        <div
-          v-if="ornamentSvg"
-          class="tk-cover-ornament"
-          aria-hidden="true"
-          v-html="ornamentSvg"
-        />
         <p
           v-if="guestText"
           class="tk-cover-guest"
         >
           {{ guestText }}
         </p>
+        <div
+          v-if="ornamentSvg"
+          class="tk-cover-ornament"
+          aria-hidden="true"
+          v-html="ornamentSvg"
+        />
         <h1 class="tk-cover-names">
           {{ namesText }}
         </h1>
@@ -238,18 +238,18 @@ onUnmounted(() => {
         class="tk-cover-card"
         @click.stop
       >
-        <div
-          v-if="ornamentSvg"
-          class="tk-cover-ornament"
-          aria-hidden="true"
-          v-html="ornamentSvg"
-        />
         <p
           v-if="guestText"
           class="tk-cover-guest"
         >
           {{ guestText }}
         </p>
+        <div
+          v-if="ornamentSvg"
+          class="tk-cover-ornament"
+          aria-hidden="true"
+          v-html="ornamentSvg"
+        />
         <h1 class="tk-cover-names">
           {{ namesText }}
         </h1>
@@ -384,7 +384,7 @@ onUnmounted(() => {
   top: 0;
   left: 0;
   right: 0;
-  height: 75px;
+  height: 80px;
   transform-origin: top center;
   transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 15;
@@ -401,24 +401,26 @@ onUnmounted(() => {
 
 .tk-envelope-seal {
   position: absolute;
-  bottom: -18px;
+  bottom: -28px;
   left: 50%;
   transform: translateX(-50%);
-  width: 36px;
-  height: 36px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background-color: var(--tk-color-primary, #8c6a2b);
   color: var(--tk-color-on-primary, #ffffff);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--tk-font-display, serif);
-  font-size: 0.75rem;
+  font-size: calc(56px * 0.38);
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
   user-select: none;
-  border: 1px solid color-mix(in srgb, var(--tk-color-on-primary, #ffffff) 25%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--tk-color-on-primary, #ffffff) 25%, transparent);
+  z-index: 20;
 }
 
 .tk-envelope-body {
@@ -435,7 +437,7 @@ onUnmounted(() => {
   background-color: transparent;
   border: none;
   box-shadow: none;
-  padding: 3.5rem 1.75rem 2.25rem;
+  padding: calc(80px + 28px + 20px) 1.75rem 2.25rem;
   max-width: 100%;
 }
 

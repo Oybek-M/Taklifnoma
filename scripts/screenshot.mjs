@@ -83,6 +83,36 @@ async function assertCoverShot(page) {
         reason: `Center element is not inside .tk-cover-card (hit <${el.tagName.toLowerCase()} class="${el.className}"> at ${centerX},${centerY})`,
       }
     }
+
+    // Seal collision check: seal bounding box must not intersect guest-name or names element
+    const sealEl = document.querySelector('.tk-envelope-seal')
+    if (sealEl && sealEl.offsetParent !== null) {
+      const sealRect = sealEl.getBoundingClientRect()
+      const guestEl = document.querySelector('.tk-cover-guest')
+      const namesEl = document.querySelector('.tk-cover-names')
+
+      const intersects = (r1, r2) => !(
+        r1.right <= r2.left
+        || r1.left >= r2.right
+        || r1.bottom <= r2.top
+        || r1.top >= r2.bottom
+      )
+
+      if (guestEl && guestEl.offsetParent !== null) {
+        const guestRect = guestEl.getBoundingClientRect()
+        if (intersects(sealRect, guestRect)) {
+          return { ok: false, reason: 'Envelope seal intersects guest-name element (.tk-cover-guest)' }
+        }
+      }
+
+      if (namesEl && namesEl.offsetParent !== null) {
+        const namesRect = namesEl.getBoundingClientRect()
+        if (intersects(sealRect, namesRect)) {
+          return { ok: false, reason: 'Envelope seal intersects names element (.tk-cover-names)' }
+        }
+      }
+    }
+
     return { ok: true }
   })
 
