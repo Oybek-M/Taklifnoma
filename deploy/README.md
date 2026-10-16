@@ -59,9 +59,10 @@ Sertifikat fayllari `/etc/letsencrypt/live/taklif.2007.uz/fullchain.pem` va `pri
 Nginx kesh zonasini va sayt konfiguratsiyasini serverga o'rnating:
 
 ```bash
-# 1. Kesh va xavfsizlik konfiguratsiyasi (conf.d ichiga kiradi)
+# 1. Kesh zonasi conf.d ga (http darajasi). Xavfsizlik header'lari snippets/ ga:
+#    conf.d/*.conf barcha saytlarga (iBOS ham) qo'llanadi, shuning uchun header'lar u yerga qo'yilmaydi.
 cp deploy/nginx/taklifnoma-cache.conf /etc/nginx/conf.d/taklifnoma-cache.conf
-cp deploy/nginx/taklifnoma-security-headers.conf /etc/nginx/conf.d/taklifnoma-security-headers.conf
+cp deploy/nginx/taklifnoma-security-headers.conf /etc/nginx/snippets/taklifnoma-security-headers.conf
 
 # 2. Sayt konfiguratsiyasi
 cp deploy/nginx/taklifnoma.conf /etc/nginx/sites-available/taklifnoma.conf
