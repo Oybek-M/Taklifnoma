@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Taklifnoma.Application.Common;
 using Taklifnoma.Application.Documents;
@@ -448,6 +449,8 @@ public class RsvpService : IRsvpService
         return _timeProvider.GetUtcNow() >= cutoffUtc;
     }
 
+    private static readonly Regex PhoneNumberRegex = new(@"^\+\d{7,15}$", RegexOptions.Compiled);
+
     private static string EscapeCsv(string? value)
     {
         if (string.IsNullOrEmpty(value))
@@ -456,12 +459,22 @@ public class RsvpService : IRsvpService
         }
 
         var sanitized = value;
-        if (sanitized.Length > 0 && (sanitized[0] == '=' || sanitized[0] == '+' || sanitized[0] == '-' || sanitized[0] == '@'))
+        var firstChar = sanitized[0];
+        var isFormulaChar = firstChar is '=' or '+' or '-' or '@' or '\t' or '\r';
+
+        if (isFormulaChar)
         {
-            sanitized = "'" + sanitized;
+            if (firstChar == '+' && PhoneNumberRegex.IsMatch(sanitized))
+            {
+                // Phone numbers starting with '+' matching ^\+\d{7,15}$ are preserved unescaped per OWASP / T-024 spec
+            }
+            else
+            {
+                sanitized = "'" + sanitized;
+            }
         }
 
-        if (sanitized.Contains(';') || sanitized.Contains('\"') || sanitized.Contains('\n') || sanitized.Contains('\r'))
+        if (sanitized.Contains(';') || sanitized.Contains('\"') || sanitized.Contains('\n') || sanitized.Contains('\r') || sanitized.Contains('\t'))
         {
             return "\"" + sanitized.Replace("\"", "\"\"") + "\"";
         }

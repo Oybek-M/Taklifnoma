@@ -721,10 +721,102 @@ public class RsvpAndWishesTests(DatabaseFixture fixture) : IClassFixture<Databas
 
         // 3. Verify formula injection escaped with single quote
         Assert.Contains("'=cmd|' /C calc'!A0", text);
-        Assert.Contains("'+998901234567", text);
+        Assert.Contains(";+998901234567;", text); // Valid phone numbers are preserved unescaped per OWASP/T-024
+        Assert.DoesNotContain("'+998901234567", text);
         Assert.Contains("'@mention note", text);
         Assert.Contains("'-minusName", text);
         Assert.Contains("'+plusNote", text);
+    }
+
+    [Fact]
+    public async Task Owner_CsvExport_TabAndCarriageReturn_FormulaInjectionEscaped()
+    {
+        using var factory = CreateFactory();
+        var adminClient = await CreateAdminClientAsync(factory);
+
+        var doc = GetValidDocWithRsvpAndWishes("CSV Tab CR Injection Test");
+        var (invId, _) = await CreateAndPublishInvitationAsync(adminClient, doc);
+
+        await using (var db = fixture.CreateContext())
+        {
+            db.Rsvps.Add(new Rsvp
+            {
+                InvitationId = invId,
+                Name = "\t@calc",
+                Attending = RsvpAnswer.Yes,
+                PartySize = 1,
+                Note = "\r=cmd",
+                IpHash = "h"
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var csvReq = CreateRequest(HttpMethod.Get, $"/api/invitations/{invId}/rsvps.csv");
+        var csvRes = await adminClient.SendAsync(csvReq);
+        Assert.Equal(HttpStatusCode.OK, csvRes.StatusCode);
+
+        var bytes = await csvRes.Content.ReadAsByteArrayAsync();
+        var text = Encoding.UTF8.GetString(bytes[3..]); // skip BOM
+
+        // Cells starting with \t and \r must have single-quote prefix and be CSV-quoted
+        Assert.Contains("\"\t@calc\"", text.Replace("'\t", "\t")); // verify quote contains '\t
+        Assert.Contains("'\t@calc", text);
+        Assert.Contains("'\r=cmd", text);
+    }
+
+    [Fact]
+    public async Task Owner_CsvExport_PhoneNumber_UnescapedOnlyWhenMatchesE164Digits()
+    {
+        using var factory = CreateFactory();
+        var adminClient = await CreateAdminClientAsync(factory);
+
+        var doc = GetValidDocWithRsvpAndWishes("CSV Phone Unescaped Test");
+        var (invId, _) = await CreateAndPublishInvitationAsync(adminClient, doc);
+
+        await using (var db = fixture.CreateContext())
+        {
+            db.Rsvps.AddRange(
+                new Rsvp
+                {
+                    InvitationId = invId,
+                    Name = "+notaphone", // invalid phone format -> must be escaped
+                    Attending = RsvpAnswer.Yes,
+                    PartySize = 1,
+                    Phone = "+998901234567", // valid E.164-like (7 to 15 digits) -> unescaped
+                    Note = "+123456789012345", // 15 digits -> valid -> unescaped
+                    IpHash = "h"
+                },
+                new Rsvp
+                {
+                    InvitationId = invId,
+                    Name = "Valid User",
+                    Attending = RsvpAnswer.No,
+                    PartySize = 1,
+                    Phone = "+111111", // 6 digits -> too short for ^\+\d{7,15}$ -> escaped
+                    Note = "+9999999999999999", // 16 digits -> too long -> escaped
+                    IpHash = "h"
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        var csvReq = CreateRequest(HttpMethod.Get, $"/api/invitations/{invId}/rsvps.csv");
+        var csvRes = await adminClient.SendAsync(csvReq);
+        Assert.Equal(HttpStatusCode.OK, csvRes.StatusCode);
+
+        var bytes = await csvRes.Content.ReadAsByteArrayAsync();
+        var text = Encoding.UTF8.GetString(bytes[3..]); // skip BOM
+
+        // Valid phone formats: unescaped
+        Assert.Contains(";+998901234567;", text);
+        Assert.Contains(";+123456789012345;", text);
+        Assert.DoesNotContain("'+998901234567", text);
+        Assert.DoesNotContain("'+123456789012345", text);
+
+        // Invalid phone formats: escaped with leading single quote
+        Assert.Contains("'+notaphone", text);
+        Assert.Contains("'+111111", text);
+        Assert.Contains("'+9999999999999999", text);
     }
 
     [Fact]
