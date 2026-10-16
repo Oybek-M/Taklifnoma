@@ -19,7 +19,14 @@ export * from './datetime/format.js'
 export * from './datetime/countdown.js'
 export * from './bindings/resolve.js'
 export * from './links/maps.js'
-export * from './links/calendar.js'
+export {
+  buildIcs,
+  type BuildIcsInput,
+  type CalendarContext,
+  DEFAULT_PART_DURATION_MIN,
+  googleCalendarUrl,
+} from './links/calendar.js'
+export * from './calendar/ics.js'
 
 export * from './theme/contrast.js'
 export * from './theme/tokens.js'

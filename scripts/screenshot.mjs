@@ -1,3 +1,4 @@
+import * as http from 'node:http'
 import { execSync, spawn } from 'node:child_process'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
@@ -12,9 +13,11 @@ const codeDir = path.resolve(scriptsDir, '..')
 const workspaceRoot = path.resolve(codeDir, '..')
 const outDirT013 = path.join(workspaceRoot, 'tasks', 'reports', 'img', 'T-013')
 const outDirT014 = path.join(workspaceRoot, 'tasks', 'reports', 'img', 'T-014')
+const outDirT030 = path.join(workspaceRoot, 'tasks', 'reports', 'img', 'T-030')
 
 fs.mkdirSync(outDirT013, { recursive: true })
 fs.mkdirSync(outDirT014, { recursive: true })
+fs.mkdirSync(outDirT030, { recursive: true })
 
 async function isServerReady(url) {
   try {
@@ -175,34 +178,51 @@ async function verifyAndSampleColors(page, filePath, fileName) {
   const buf = fs.readFileSync(filePath)
   const dataUrl = `data:image/png;base64,${buf.toString('base64')}`
 
-  const info = await page.evaluate(async (url) => {
-    return new Promise((resolve, reject) => {
-      const img = new Image()
-      img.onload = () => {
-        const width = img.naturalWidth || img.width
-        const height = img.naturalHeight || img.height
-        const canvas = document.createElement('canvas')
-        canvas.width = width
-        canvas.height = height
-        const ctx = canvas.getContext('2d', { willReadFrequently: true })
-        ctx.drawImage(img, 0, 0)
+  const runEval = async (targetPage) => {
+    return targetPage.evaluate(async (url) => {
+      return new Promise((resolve, reject) => {
+        const img = new Image()
+        img.onload = () => {
+          const width = img.naturalWidth || img.width
+          const height = img.naturalHeight || img.height
+          const canvas = document.createElement('canvas')
+          canvas.width = width
+          canvas.height = height
+          const ctx = canvas.getContext('2d', { willReadFrequently: true })
+          ctx.drawImage(img, 0, 0)
 
-        const grid = 32
-        const colorSet = new Set()
-        for (let gy = 0; gy < grid; gy++) {
-          const y = Math.floor((gy + 0.5) * (height / grid))
-          for (let gx = 0; gx < grid; gx++) {
-            const x = Math.floor((gx + 0.5) * (width / grid))
-            const [r, g, b, a] = ctx.getImageData(x, y, 1, 1).data
-            colorSet.add(`${r},${g},${b},${a}`)
+          const grid = 32
+          const colorSet = new Set()
+          for (let gy = 0; gy < grid; gy++) {
+            const y = Math.floor((gy + 0.5) * (height / grid))
+            for (let gx = 0; gx < grid; gx++) {
+              const x = Math.floor((gx + 0.5) * (width / grid))
+              const [r, g, b, a] = ctx.getImageData(x, y, 1, 1).data
+              colorSet.add(`${r},${g},${b},${a}`)
+            }
           }
+          resolve({ width, height, colors: colorSet.size })
         }
-        resolve({ width, height, colors: colorSet.size })
-      }
-      img.onerror = () => reject(new Error('Failed to load image in canvas'))
-      img.src = url
-    })
-  }, dataUrl)
+        img.onerror = () => reject(new Error('Failed to load image in canvas'))
+        img.src = url
+      })
+    }, dataUrl)
+  }
+
+  let info
+  try {
+    info = await runEval(page)
+  }
+  catch (err) {
+    if (err.message && err.message.includes('Execution context was destroyed')) {
+      await page.waitForLoadState('load').catch(() => {})
+      await page.waitForTimeout(600)
+      info = await runEval(page)
+    }
+    else {
+      throw err
+    }
+  }
 
   if (info.colors < 3) {
     throw new Error(`Guard 4 failed: ${fileName} is blank (only ${info.colors} distinct colors found in 32x32 grid)`)
@@ -415,14 +435,141 @@ async function captureT013Screenshots(browser) {
   console.log('All 9 T-013 screenshots verified and captured successfully!')
 }
 
+async function startMockApiServer(port = 5199) {
+  const fullDocPath = path.join(codeDir, 'packages', 'kit', 'test', 'golden', 'v1-full.json')
+  const fullDocJson = JSON.parse(fs.readFileSync(fullDocPath, 'utf8'))
+
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url || '/', `http://127.0.0.1:${port}`)
+    if (url.pathname === '/api/public/invitations/gold') {
+      res.writeHead(200, {
+        'Content-Type': 'application/json',
+        'ETag': '"version-123-all"',
+      })
+      res.end(JSON.stringify({
+        slug: 'gold',
+        versionId: 'version-123',
+        doc: fullDocJson,
+      }))
+      return
+    }
+
+    if (url.pathname === '/api/public/invitations/not-found') {
+      res.writeHead(404, { 'Content-Type': 'application/json' })
+      res.end(JSON.stringify({ title: 'Not Found' }))
+      return
+    }
+
+    res.writeHead(404)
+    res.end()
+  })
+
+  await new Promise((resolve, reject) => {
+    server.listen(port, '127.0.0.1', () => resolve())
+    server.on('error', reject)
+  })
+  console.log(`Mock API server listening on http://127.0.0.1:${port}`)
+  return server
+}
+
+async function captureT030Screenshots(browser) {
+  console.log('Processing T-030 public SSR screenshots...')
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+  })
+
+  // 1. Public cover screenshot
+  {
+    console.log('Capturing public-cover.png...')
+    const page = await context.newPage()
+    await page.goto(`${BASE_URL}/gold`, { waitUntil: 'load' })
+    await page.waitForSelector('.tk-root.tk-js')
+    await page.waitForTimeout(1000)
+
+    const btn = page.locator('.tk-cover-button, .tk-cover-btn').first()
+    await btn.waitFor({ state: 'visible' })
+
+    await assertCoverShot(page)
+
+    const coverFile = 'public-cover.png'
+    const coverPath = path.join(outDirT030, coverFile)
+    await page.screenshot({ path: coverPath })
+    await verifyAndSampleColors(page, coverPath, coverFile)
+
+    // 2. Public opened full-page screenshot
+    console.log('Capturing public-opened.png...')
+    await btn.click()
+    await page.locator('.tk-cover-overlay').waitFor({ state: 'detached', timeout: 5000 })
+    await page.waitForTimeout(3000)
+
+    await assertFullShot(page)
+
+    const openedFile = 'public-opened.png'
+    const openedPath = path.join(outDirT030, openedFile)
+    await page.screenshot({ path: openedPath, fullPage: true })
+    await verifyAndSampleColors(page, openedPath, openedFile)
+
+    await page.close()
+  }
+
+  // 3. Public 404 page screenshot
+  {
+    console.log('Capturing public-404.png...')
+    const page = await context.newPage()
+    await page.goto(`${BASE_URL}/not-found`, { waitUntil: 'load' })
+    await page.waitForSelector('.tk-error-page')
+    await page.waitForTimeout(600)
+
+    const notFoundFile = 'public-404.png'
+    const notFoundPath = path.join(outDirT030, notFoundFile)
+    await page.screenshot({ path: notFoundPath })
+    await verifyAndSampleColors(page, notFoundPath, notFoundFile)
+    await page.close()
+  }
+
+  await context.close()
+
+  // 4. OG Image screenshot (1200x630)
+  {
+    console.log('Capturing og-image.png...')
+    const ogContext = await browser.newContext({
+      viewport: { width: 1200, height: 630 },
+      deviceScaleFactor: 1,
+    })
+    const ogPage = await ogContext.newPage()
+    await ogPage.goto(`${BASE_URL}/og/oltin-islimi.jpg`, { waitUntil: 'load' })
+
+    const ogFile = 'og-image.png'
+    const ogPath = path.join(outDirT030, ogFile)
+    await ogPage.screenshot({ path: ogPath })
+    await verifyAndSampleColors(ogPage, ogPath, ogFile)
+    await ogContext.close()
+  }
+
+  console.log('All 4 T-030 screenshots verified and captured successfully!')
+}
+
 async function run() {
   const onlyT014 = process.argv.includes('--t014')
   const onlyT013 = process.argv.includes('--t013')
+  const onlyT030 = process.argv.includes('--t030')
 
   let serverProcess = null
+  let mockApi = null
   const previewUrl = `${BASE_URL}/__preview`
+  const targetCheckUrl = onlyT030 ? `${BASE_URL}/` : previewUrl
 
-  const serverAlreadyRunning = await isServerReady(previewUrl)
+  if (onlyT030 || (!onlyT013 && !onlyT014)) {
+    try {
+      mockApi = await startMockApiServer(5199)
+    }
+    catch (err) {
+      console.warn('Could not start mock API server (may already be running):', err.message)
+    }
+  }
+
+  const serverAlreadyRunning = await isServerReady(targetCheckUrl)
   if (!serverAlreadyRunning) {
     console.log('Starting dev server on port 3000...')
     serverProcess = spawn('pnpm', ['--filter', '@taklifnoma/public', 'dev'], {
@@ -431,9 +578,10 @@ async function run() {
       stdio: 'pipe',
     })
 
-    const ready = await waitForServer(previewUrl)
+    const ready = await waitForServer(targetCheckUrl)
     if (!ready) {
       stopServer(serverProcess)
+      if (mockApi) mockApi.close()
       throw new Error('Dev server failed to start within timeout')
     }
     console.log('Dev server ready.')
@@ -450,12 +598,19 @@ async function run() {
       headless: true,
     })
 
-    if (!onlyT014) {
-      await captureT013Screenshots(browser)
+    if (onlyT030) {
+      await captureT030Screenshots(browser)
     }
+    else {
+      if (!onlyT014) {
+        await captureT013Screenshots(browser)
+      }
 
-    if (!onlyT013) {
-      await captureT014Screenshots(browser)
+      if (!onlyT013) {
+        await captureT014Screenshots(browser)
+      }
+
+      await captureT030Screenshots(browser)
     }
   }
   finally {
@@ -466,6 +621,11 @@ async function run() {
       console.log('Stopping dev server...')
       stopServer(serverProcess)
       console.log('Dev server stopped.')
+    }
+    if (mockApi) {
+      console.log('Stopping mock API server...')
+      await new Promise(r => mockApi.close(r))
+      console.log('Mock API server stopped.')
     }
   }
 }

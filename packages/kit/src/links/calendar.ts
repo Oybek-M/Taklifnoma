@@ -1,8 +1,11 @@
+import { escapeIcsText, foldIcsLine } from '../calendar/ics.js'
 import { formatCoord } from './maps.js'
 import { toTashkentParts } from '../datetime/tashkent.js'
 import type { InvitationDocument, Locale, Part } from '../schema/index.js'
 import { resolveText } from '../bindings/resolve.js'
 import { pickText } from '../text/localize.js'
+
+export { escapeIcsText, foldIcsLine }
 
 export const DEFAULT_PART_DURATION_MIN = 180
 
@@ -41,49 +44,6 @@ function formatUtcCompact(epochMs: number): string {
   const m = String(d.getUTCMinutes()).padStart(2, '0')
   const s = String(d.getUTCSeconds()).padStart(2, '0')
   return `${Y}${M}${D}T${h}${m}${s}Z`
-}
-
-function escapeIcsText(s: string): string {
-  return s
-    .replace(/\\/g, '\\\\')
-    .replace(/;/g, '\\;')
-    .replace(/,/g, '\\,')
-    .replace(/\r?\n/g, '\\n')
-}
-
-export function foldIcsLine(line: string): string {
-  const encoder = new TextEncoder()
-  const lineBytes = encoder.encode(line)
-  if (lineBytes.length <= 75) {
-    return line
-  }
-
-  const chunks: string[] = []
-  let currentChunk = ''
-  let currentBytes = 0
-  let isFirst = true
-
-  for (const char of line) {
-    const charBytes = encoder.encode(char).length
-    const maxBytes = isFirst ? 75 : 74 // continuation line has 1 space prefix
-
-    if (currentBytes + charBytes > maxBytes) {
-      chunks.push(currentChunk)
-      currentChunk = char
-      currentBytes = charBytes
-      isFirst = false
-    }
-    else {
-      currentChunk += char
-      currentBytes += charBytes
-    }
-  }
-
-  if (currentChunk.length > 0) {
-    chunks.push(currentChunk)
-  }
-
-  return chunks.join('\r\n ')
 }
 
 /**

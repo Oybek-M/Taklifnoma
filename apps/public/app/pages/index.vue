@@ -1,14 +1,15 @@
 <script setup lang="ts">
 useSeoMeta({
-  title: 'Taklifnoma',
-  description: 'An invitation builder for weddings and celebrations.',
+  title: 'Taklifnoma — elektron taklifnomalar',
+  description: 'Toʻy va tantanalar uchun zamonaviy elektron taklifnomalar.',
+  robots: 'noindex, nofollow',
 })
 </script>
 
 <template>
   <main class="landing">
     <h1>Taklifnoma</h1>
-    <p>An invitation builder for weddings and celebrations.</p>
+    <p>Taklifnoma — elektron taklifnomalar</p>
   </main>
 </template>
 
@@ -24,9 +25,11 @@ useSeoMeta({
 
 .landing h1 {
   margin: 0 0 0.5rem;
+  font-size: 1.75rem;
 }
 
 .landing p {
   margin: 0;
+  color: #78716c;
 }
 </style>
