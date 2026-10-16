@@ -37,3 +37,21 @@ export function formatDate(iso: string, locale: Locale): string {
 export function formatDateTime(iso: string, locale: Locale): string {
   return `${formatDate(iso, locale)}, ${formatTime(iso)}`
 }
+
+export function formatDeadline(iso: string, locale: Locale): string {
+  const normalized = iso.includes('T') ? iso : `${iso}T00:00:00+05:00`
+  const parts = toTashkentParts(normalized)
+  const monthList = MONTHS[locale]
+  const monthName = monthList[parts.month - 1] ?? ''
+
+  switch (locale) {
+    case 'uz-Latn':
+      return `${parts.day}-${monthName}gacha javob bering`
+    case 'uz-Cyrl':
+      return `${parts.day}-${monthName}гача жавоб беринг`
+    case 'ru':
+      return `Пожалуйста, ответьте до ${parts.day} ${monthName}`
+    case 'en':
+      return `Please respond by ${monthName} ${parts.day}`
+  }
+}

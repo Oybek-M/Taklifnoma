@@ -1,10 +1,9 @@
 import type { InjectionKey, Ref } from 'vue'
 import type { InvitationDocument, Locale, LocalizedText } from '../schema/index.js'
+import type { InvitationServices } from './services.js'
 import type { UiStrings } from './ui-strings.js'
 
-export interface InvitationServices {
-  shareUrl?: string
-}
+export * from './services.js'
 
 export interface AudioState {
   isPlaying: Ref<boolean>
@@ -18,6 +17,7 @@ export interface RendererContext {
   doc: InvitationDocument
   locale: Locale
   mode: 'public' | 'editor'
+  slug?: string
   guestName?: string
   selectedId?: string
   assetUrl: (assetId: string) => string

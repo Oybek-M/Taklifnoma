@@ -10,9 +10,11 @@ const BASE_URL = `http://localhost:${PORT}`
 const scriptsDir = import.meta.dirname
 const codeDir = path.resolve(scriptsDir, '..')
 const workspaceRoot = path.resolve(codeDir, '..')
-const outDir = path.join(workspaceRoot, 'tasks', 'reports', 'img', 'T-013')
+const outDirT013 = path.join(workspaceRoot, 'tasks', 'reports', 'img', 'T-013')
+const outDirT014 = path.join(workspaceRoot, 'tasks', 'reports', 'img', 'T-014')
 
-fs.mkdirSync(outDir, { recursive: true })
+fs.mkdirSync(outDirT013, { recursive: true })
+fs.mkdirSync(outDirT014, { recursive: true })
 
 async function isServerReady(url) {
   try {
@@ -207,7 +209,189 @@ async function verifyAndSampleColors(page, filePath, fileName) {
   return info
 }
 
+async function captureT014Screenshots(browser) {
+  console.log('Processing T-014 RSVP and wishes screenshots (oltin-islimi, 390px)...')
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+  })
+
+  // 1. The RSVP Form
+  {
+    console.log('Capturing rsvp-form.png...')
+    const page = await context.newPage()
+    await page.goto(`${BASE_URL}/__preview?preset=oltin-islimi&mode=public&nav=0&rsvp=form`, { waitUntil: 'load' })
+    await page.waitForSelector('.tk-root.tk-js')
+    const btn = page.locator('.tk-cover-button, .tk-cover-btn').first()
+    await btn.waitFor({ state: 'visible' })
+    await btn.click()
+    await page.waitForTimeout(1000)
+
+    const rsvpSection = page.locator('.tk-section:has(.tk-rsvp)').first()
+    await rsvpSection.scrollIntoViewIfNeeded()
+    await page.waitForSelector('.tk-rsvp-form')
+    await page.waitForTimeout(600)
+
+    const formFile = 'rsvp-form.png'
+    const formPath = path.join(outDirT014, formFile)
+    await rsvpSection.screenshot({ path: formPath })
+    await verifyAndSampleColors(page, formPath, formFile)
+    await page.close()
+  }
+
+  // 2. The RSVP Thank-you state
+  {
+    console.log('Capturing rsvp-thank-you.png...')
+    const page = await context.newPage()
+    await page.goto(`${BASE_URL}/__preview?preset=oltin-islimi&mode=public&nav=0&rsvp=thankyou`, { waitUntil: 'load' })
+    await page.waitForSelector('.tk-root.tk-js')
+    const btn = page.locator('.tk-cover-button, .tk-cover-btn').first()
+    await btn.waitFor({ state: 'visible' })
+    await btn.click()
+    await page.waitForTimeout(1000)
+
+    const rsvpSection = page.locator('.tk-section:has(.tk-rsvp)').first()
+    await rsvpSection.scrollIntoViewIfNeeded()
+    await page.waitForSelector('.tk-rsvp-submitted-card')
+    await page.waitForTimeout(600)
+
+    const thankyouFile = 'rsvp-thank-you.png'
+    const thankyouPath = path.join(outDirT014, thankyouFile)
+    await rsvpSection.screenshot({ path: thankyouPath })
+    await verifyAndSampleColors(page, thankyouPath, thankyouFile)
+    await page.close()
+  }
+
+  // 3. The RSVP Closed state
+  {
+    console.log('Capturing rsvp-closed.png...')
+    const page = await context.newPage()
+    await page.goto(`${BASE_URL}/__preview?preset=oltin-islimi&mode=public&nav=0&rsvp=closed`, { waitUntil: 'load' })
+    await page.waitForSelector('.tk-root.tk-js')
+    const btn = page.locator('.tk-cover-button, .tk-cover-btn').first()
+    await btn.waitFor({ state: 'visible' })
+    await btn.click()
+    await page.waitForTimeout(1000)
+
+    const rsvpSection = page.locator('.tk-section:has(.tk-rsvp)').first()
+    await rsvpSection.scrollIntoViewIfNeeded()
+    await page.waitForSelector('.tk-rsvp-closed-card')
+    await page.waitForTimeout(600)
+
+    const closedFile = 'rsvp-closed.png'
+    const closedPath = path.join(outDirT014, closedFile)
+    await rsvpSection.screenshot({ path: closedPath })
+    await verifyAndSampleColors(page, closedPath, closedFile)
+    await page.close()
+  }
+
+  // 4. The Wishes List
+  {
+    console.log('Capturing wishes-list.png...')
+    const page = await context.newPage()
+    await page.goto(`${BASE_URL}/__preview?preset=oltin-islimi&mode=public&nav=0`, { waitUntil: 'load' })
+    await page.waitForSelector('.tk-root.tk-js')
+    const btn = page.locator('.tk-cover-button, .tk-cover-btn').first()
+    await btn.waitFor({ state: 'visible' })
+    await btn.click()
+    await page.waitForTimeout(1000)
+
+    const wishesSection = page.locator('.tk-section:has(.tk-wishes)').first()
+    await wishesSection.scrollIntoViewIfNeeded()
+    await page.waitForSelector('.tk-wish-card')
+    await page.waitForTimeout(600)
+
+    const wishesFile = 'wishes-list.png'
+    const wishesPath = path.join(outDirT014, wishesFile)
+    await wishesSection.screenshot({ path: wishesPath })
+    await verifyAndSampleColors(page, wishesPath, wishesFile)
+    await page.close()
+  }
+
+  await context.close()
+  console.log('All 4 T-014 screenshots verified and saved to tasks/reports/img/T-014/!')
+}
+
+async function captureT013Screenshots(browser) {
+  for (const preset of PRESETS) {
+    console.log(`Processing mobile screenshots for ${preset}...`)
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+    })
+    const page = await context.newPage()
+
+    const targetUrl = `${BASE_URL}/__preview?preset=${preset}&mode=public&nav=0`
+    await page.goto(targetUrl, { waitUntil: 'load' })
+    await page.waitForSelector('.tk-root.tk-js')
+
+    const btn = page.locator('.tk-cover-button, .tk-cover-btn').first()
+    await btn.waitFor({ state: 'visible' })
+
+    // Guard 1 & 2 before cover screenshot
+    await assertCoverShot(page)
+
+    // 1. Cover screenshot
+    const coverFileName = `${preset}-cover.png`
+    const coverPath = path.join(outDirT013, coverFileName)
+    await page.screenshot({ path: coverPath })
+    // Guard 4
+    await verifyAndSampleColors(page, coverPath, coverFileName)
+
+    // Click cover button
+    await btn.click()
+
+    // Wait 3s per spec
+    await page.waitForTimeout(3000)
+
+    // Guard 1 & 3 before full screenshot
+    await assertFullShot(page)
+
+    // 2. Full-page screenshot
+    const fullFileName = `${preset}-full.png`
+    const fullPath = path.join(outDirT013, fullFileName)
+    await page.screenshot({ path: fullPath, fullPage: true })
+    // Guard 4
+    await verifyAndSampleColors(page, fullPath, fullFileName)
+
+    await context.close()
+  }
+
+  // Desktop screenshot for oltin-islimi at 1280x800
+  console.log('Processing desktop screenshot for oltin-islimi...')
+  const desktopContext = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+    deviceScaleFactor: 2,
+  })
+  const desktopPage = await desktopContext.newPage()
+  await desktopPage.goto(`${BASE_URL}/__preview?preset=oltin-islimi&mode=public&nav=0`, {
+    waitUntil: 'load',
+  })
+  await desktopPage.waitForSelector('.tk-root.tk-js')
+
+  const desktopBtn = desktopPage.locator('.tk-cover-button, .tk-cover-btn').first()
+  await desktopBtn.waitFor({ state: 'visible' })
+  await desktopBtn.click()
+
+  await desktopPage.waitForTimeout(3000)
+
+  // Guard 1 & 3 before full desktop screenshot
+  await assertFullShot(desktopPage)
+
+  const desktopFileName = 'oltin-islimi-desktop.png'
+  const desktopPath = path.join(outDirT013, desktopFileName)
+  await desktopPage.screenshot({ path: desktopPath, fullPage: true })
+  // Guard 4
+  await verifyAndSampleColors(desktopPage, desktopPath, desktopFileName)
+
+  await desktopContext.close()
+  console.log('All 9 T-013 screenshots verified and captured successfully!')
+}
+
 async function run() {
+  const onlyT014 = process.argv.includes('--t014')
+  const onlyT013 = process.argv.includes('--t013')
+
   let serverProcess = null
   const previewUrl = `${BASE_URL}/__preview`
 
@@ -239,79 +423,13 @@ async function run() {
       headless: true,
     })
 
-    for (const preset of PRESETS) {
-      console.log(`Processing mobile screenshots for ${preset}...`)
-      const context = await browser.newContext({
-        viewport: { width: 390, height: 844 },
-        deviceScaleFactor: 2,
-      })
-      const page = await context.newPage()
-
-      const targetUrl = `${BASE_URL}/__preview?preset=${preset}&mode=public&nav=0`
-      await page.goto(targetUrl, { waitUntil: 'load' })
-      await page.waitForSelector('.tk-root.tk-js')
-
-      const btn = page.locator('.tk-cover-button, .tk-cover-btn').first()
-      await btn.waitFor({ state: 'visible' })
-
-      // Guard 1 & 2 before cover screenshot
-      await assertCoverShot(page)
-
-      // 1. Cover screenshot
-      const coverFileName = `${preset}-cover.png`
-      const coverPath = path.join(outDir, coverFileName)
-      await page.screenshot({ path: coverPath })
-      // Guard 4
-      await verifyAndSampleColors(page, coverPath, coverFileName)
-
-      // Click cover button
-      await btn.click()
-
-      // Wait 3s per spec
-      await page.waitForTimeout(3000)
-
-      // Guard 1 & 3 before full screenshot
-      await assertFullShot(page)
-
-      // 2. Full-page screenshot
-      const fullFileName = `${preset}-full.png`
-      const fullPath = path.join(outDir, fullFileName)
-      await page.screenshot({ path: fullPath, fullPage: true })
-      // Guard 4
-      await verifyAndSampleColors(page, fullPath, fullFileName)
-
-      await context.close()
+    if (!onlyT014) {
+      await captureT013Screenshots(browser)
     }
 
-    // Desktop screenshot for oltin-islimi at 1280x800
-    console.log('Processing desktop screenshot for oltin-islimi...')
-    const desktopContext = await browser.newContext({
-      viewport: { width: 1280, height: 800 },
-      deviceScaleFactor: 2,
-    })
-    const desktopPage = await desktopContext.newPage()
-    await desktopPage.goto(`${BASE_URL}/__preview?preset=oltin-islimi&mode=public&nav=0`, {
-      waitUntil: 'load',
-    })
-    await desktopPage.waitForSelector('.tk-root.tk-js')
-
-    const desktopBtn = desktopPage.locator('.tk-cover-button, .tk-cover-btn').first()
-    await desktopBtn.waitFor({ state: 'visible' })
-    await desktopBtn.click()
-
-    await desktopPage.waitForTimeout(3000)
-
-    // Guard 1 & 3 before full desktop screenshot
-    await assertFullShot(desktopPage)
-
-    const desktopFileName = 'oltin-islimi-desktop.png'
-    const desktopPath = path.join(outDir, desktopFileName)
-    await desktopPage.screenshot({ path: desktopPath, fullPage: true })
-    // Guard 4
-    await verifyAndSampleColors(desktopPage, desktopPath, desktopFileName)
-
-    await desktopContext.close()
-    console.log('All 9 screenshots verified and captured successfully!')
+    if (!onlyT013) {
+      await captureT014Screenshots(browser)
+    }
   }
   finally {
     if (browser) {

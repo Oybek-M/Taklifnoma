@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { Locale } from '@taklifnoma/kit'
+import type { InvitationServices, Locale, WishItem } from '@taklifnoma/kit'
 import {
   fontFaceCss,
   InvitationRenderer,
   KNOWN_PRESETS,
   samplesForPreset,
 } from '@taklifnoma/kit'
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 
 if (!import.meta.dev) {
   throw createError({
@@ -43,10 +43,30 @@ const guestName = computed(() => {
 
 const hideNav = computed(() => route.query.nav === '0')
 
-const doc = computed(() => samplesForPreset(preset.value))
+const rsvpState = computed(() => (route.query.rsvp as string) || 'default')
 
-// Fixed now: 7 days before event start
+const doc = computed(() => {
+  const base = samplesForPreset(preset.value)
+  if (rsvpState.value === 'closed') {
+    return {
+      ...base,
+      event: {
+        ...base.event,
+        rsvp: {
+          ...base.event.rsvp,
+          deadline: '2026-10-10',
+        },
+      },
+    }
+  }
+  return base
+})
+
+// Fixed now:
 const fixedNow = computed(() => {
+  if (rsvpState.value === 'closed') {
+    return Date.parse('2026-10-15T12:00:00+05:00')
+  }
   const start = doc.value.event.parts[0]?.start ?? '2026-10-24T07:00:00+05:00'
   return new Date(start).getTime() - 7 * 24 * 60 * 60 * 1000
 })
@@ -54,6 +74,59 @@ const fixedNow = computed(() => {
 const fontIds = computed(() => {
   const f = doc.value.theme.fonts
   return [f.display, f.body, f.script].filter(Boolean) as string[]
+})
+
+const sampleWishes: WishItem[] = [
+  {
+    id: 'w-1',
+    name: 'Dilshod va Madina',
+    message: 'Ikki yoshga chin qalbimizdan baxt-saodat tilaymiz! Qoʻsha qaringlar, xonadoningiz doimo quvonch va fayzga toʻla boʻlsin.',
+    createdAt: '2026-10-18T10:30:00+05:00',
+  },
+  {
+    id: 'w-2',
+    name: 'Rustam ota',
+    message: 'Toʻylar muborak boʻlsin! Kelin-kuyov bir-biringizga suyanchiq, xonadoningizga munosib farzandlar boʻlinglar.',
+    createdAt: '2026-10-18T11:15:00+05:00',
+  },
+  {
+    id: 'w-3',
+    name: 'Anvarning universitetdagi doʻstlari',
+    message: 'Doʻstim, yangi hayot ostonasi muborak! Baxtli oilalardan boʻlinglar.',
+    createdAt: '2026-10-18T14:00:00+05:00',
+  },
+]
+
+const fakeServices: InvitationServices = {
+  submitRsvp: async () => {
+    return { id: 'mock-rsvp-1', editToken: 'mock-edit-token' }
+  },
+  updateRsvp: async () => {},
+  submitWish: async () => {
+    return { id: `wish-${Date.now()}`, status: 'Approved' }
+  },
+  listWishes: async () => {
+    return { items: sampleWishes, nextCursor: undefined }
+  },
+}
+
+onMounted(() => {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    if (rsvpState.value === 'thankyou') {
+      window.localStorage.setItem('tk:rsvp:preview', JSON.stringify({
+        id: 'mock-rsvp-1',
+        editToken: 'mock-token',
+        answer: {
+          name: guestName.value,
+          attending: 'yes',
+          partySize: 2,
+        },
+      }))
+    }
+    else {
+      window.localStorage.removeItem('tk:rsvp:preview')
+    }
+  }
 })
 
 useHead({
@@ -106,6 +179,8 @@ useHead({
         :mode="mode"
         :guest-name="guestName"
         :now="fixedNow"
+        :services="fakeServices"
+        slug="preview"
       />
     </main>
   </div>

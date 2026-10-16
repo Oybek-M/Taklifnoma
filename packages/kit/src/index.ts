@@ -30,6 +30,7 @@ export * from './theme/known.js'
 
 export * from './registry/index.js'
 export * from './render/types.js'
+export * from './render/services.js'
 export * from './render/context.js'
 export * from './render/ui-strings.js'
 export * from './render/icons.js'

@@ -25,6 +25,7 @@ const props = withDefaults(defineProps<{
   doc: InvitationDocument
   locale: Locale
   mode?: 'public' | 'editor'
+  slug?: string
   guestName?: string
   selectedId?: string
   assetUrl?: (assetId: string) => string
@@ -82,6 +83,7 @@ const contextValue: RendererContext = {
   doc: props.doc,
   locale: props.locale,
   mode: props.mode,
+  slug: props.slug,
   guestName: props.guestName,
   selectedId: props.selectedId,
   assetUrl: props.assetUrl,

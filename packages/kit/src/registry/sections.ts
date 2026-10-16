@@ -517,7 +517,7 @@ export const rsvpDefinition = defineSection({
       },
     },
   }),
-  component: () => import('../sections/SectionPlaceholder.vue').then(m => m.default),
+  component: () => import('../sections/rsvp/SectionRsvp.vue').then(m => m.default),
 })
 
 export const wishesDefinition = defineSection({
@@ -583,7 +583,7 @@ export const wishesDefinition = defineSection({
       allowPrivate: true,
     },
   }),
-  component: () => import('../sections/SectionPlaceholder.vue').then(m => m.default),
+  component: () => import('../sections/wishes/SectionWishes.vue').then(m => m.default),
 })
 
 export const contactsDefinition = defineSection({
