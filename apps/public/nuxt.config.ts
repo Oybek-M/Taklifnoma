@@ -1,3 +1,7 @@
+import fs from 'node:fs'
+import { createRequire } from 'node:module'
+import path from 'node:path'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   modules: ['@nuxt/eslint'],
@@ -14,6 +18,7 @@ export default defineNuxtConfig({
   routeRules: {
     '/__og-image__/**': { swr: false, cache: false },
     '/_og/**': { swr: false, cache: false },
+    '/og/**': { swr: false, cache: false },
     '/**': {
       swr: 60,
       headers: {
@@ -29,6 +34,35 @@ export default defineNuxtConfig({
   },
   compatibilityDate: '2026-10-14',
   nitro: {
+    externals: {
+      external: ['@napi-rs/canvas'],
+    },
+    hooks: {
+      compiled: (nitro) => {
+        const serverDir = nitro.options.output.serverDir
+        if (!serverDir) return
+        const destBase = path.join(serverDir, 'node_modules/@napi-rs')
+        if (!fs.existsSync(destBase)) return
+
+        for (const pkg of fs.readdirSync(destBase)) {
+          const pkgDir = path.join(destBase, pkg)
+          const datFile = path.join(pkgDir, 'icudtl.dat')
+          if (!fs.existsSync(datFile)) {
+            try {
+              const require = createRequire(import.meta.url)
+              const resolved = require.resolve(`@napi-rs/${pkg}/package.json`)
+              const srcDat = path.join(path.dirname(resolved), 'icudtl.dat')
+              if (fs.existsSync(srcDat)) {
+                fs.copyFileSync(srcDat, datFile)
+              }
+            }
+            catch {
+              // Ignore copy errors
+            }
+          }
+        }
+      },
+    },
     typescript: {
       tsConfig: {
         compilerOptions: {

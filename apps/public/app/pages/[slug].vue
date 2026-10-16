@@ -273,10 +273,16 @@ const canonicalUrl = computed(() => {
 })
 
 const ogImageUrl = computed(() => {
+  const base = siteUrl.replace(/\/+$/, '')
+  if (httpErrorStatus.value) {
+    return `${base}/og/default.jpg`
+  }
   const v = snapshot.value?.versionId
-  const vParam = v ? `?v=${encodeURIComponent(String(v))}` : ''
-  const preset = snapshot.value?.doc?.theme?.preset || 'oltin-islimi'
-  return `${siteUrl.replace(/\/+$/, '')}/og/${encodeURIComponent(preset)}.jpg${vParam}`
+  const params = new URLSearchParams()
+  if (v) params.set('v', String(v))
+  if (groupToken.value) params.set('g', groupToken.value)
+  const qStr = params.toString() ? `?${params.toString()}` : ''
+  return `${base}/og/${encodeURIComponent(slug.value)}.jpg${qStr}`
 })
 
 useSeoMeta({
@@ -285,6 +291,9 @@ useSeoMeta({
   ogType: 'website',
   ogUrl: () => canonicalUrl.value,
   ogImage: () => ogImageUrl.value,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageType: 'image/jpeg',
   twitterCard: 'summary_large_image',
   robots: 'noindex, nofollow',
 })

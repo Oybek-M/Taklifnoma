@@ -14,10 +14,12 @@ const workspaceRoot = path.resolve(codeDir, '..')
 const outDirT013 = path.join(workspaceRoot, 'tasks', 'reports', 'img', 'T-013')
 const outDirT014 = path.join(workspaceRoot, 'tasks', 'reports', 'img', 'T-014')
 const outDirT030 = path.join(workspaceRoot, 'tasks', 'reports', 'img', 'T-030')
+const outDirT030a = path.join(workspaceRoot, 'tasks', 'reports', 'img', 'T-030a')
 
 fs.mkdirSync(outDirT013, { recursive: true })
 fs.mkdirSync(outDirT014, { recursive: true })
 fs.mkdirSync(outDirT030, { recursive: true })
+fs.mkdirSync(outDirT030a, { recursive: true })
 
 async function isServerReady(url) {
   try {
@@ -441,22 +443,41 @@ async function startMockApiServer(port = 5199) {
 
   const server = http.createServer((req, res) => {
     const url = new URL(req.url || '/', `http://127.0.0.1:${port}`)
-    if (url.pathname === '/api/public/invitations/gold') {
+    const match = url.pathname.match(/^\/api\/public\/invitations\/([a-zA-Z0-9_-]+)/)
+    if (match) {
+      const slug = match[1]
+      if (slug === 'not-found') {
+        res.writeHead(404, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ title: 'Not Found' }))
+        return
+      }
+
+      const doc = JSON.parse(JSON.stringify(fullDocJson))
+      if (PRESETS.includes(slug)) {
+        doc.theme = { preset: slug }
+      }
+      else if (slug === 'cyrillic') {
+        doc.defaultLocale = 'uz-Cyrl'
+        doc.locales = ['uz-Cyrl', 'uz-Latn']
+        doc.couple = {
+          bride: { firstName: 'Лайло', lastName: 'Каримова' },
+          groom: { firstName: 'Анвар', lastName: 'Раҳимов' },
+        }
+        if (doc.event?.parts?.[0]) {
+          doc.event.parts[0].title = { 'uz-Cyrl': 'Наҳор оши' }
+          doc.event.parts[0].venue = { name: 'Мумтоз тўйхонаси', address: 'Тошкент шаҳри' }
+        }
+      }
+
       res.writeHead(200, {
         'Content-Type': 'application/json',
-        'ETag': '"version-123-all"',
+        'ETag': `"version-${slug}-all"`,
       })
       res.end(JSON.stringify({
-        slug: 'gold',
-        versionId: 'version-123',
-        doc: fullDocJson,
+        slug,
+        versionId: `version-${slug}`,
+        doc,
       }))
-      return
-    }
-
-    if (url.pathname === '/api/public/invitations/not-found') {
-      res.writeHead(404, { 'Content-Type': 'application/json' })
-      res.end(JSON.stringify({ title: 'Not Found' }))
       return
     }
 
@@ -550,17 +571,62 @@ async function captureT030Screenshots(browser) {
   console.log('All 4 T-030 screenshots verified and captured successfully!')
 }
 
+async function captureT030aScreenshots(browser) {
+  console.log('\n--- Capturing T-030a Per-Invitation OG Screenshots ---')
+  const outDirT030a = path.join(workspaceRoot, 'tasks', 'reports', 'img', 'T-030a')
+  fs.mkdirSync(outDirT030a, { recursive: true })
+
+  const items = [
+    { slug: 'oltin-islimi', name: 'og-oltin-islimi' },
+    { slug: 'rishton-zangori', name: 'og-rishton-zangori' },
+    { slug: 'anor', name: 'og-anor' },
+    { slug: 'zamonaviy', name: 'og-zamonaviy' },
+    { slug: 'cyrillic', name: 'og-cyrillic' },
+  ]
+
+  const context = await browser.newContext({
+    viewport: { width: 1200, height: 630 },
+    deviceScaleFactor: 1,
+  })
+
+  for (const item of items) {
+    console.log(`Capturing ${item.name}...`)
+    const url = `${BASE_URL}/og/${item.slug}.jpg`
+    const res = await fetch(url)
+    if (!res.ok) {
+      throw new Error(`Failed to fetch ${url}: ${res.status}`)
+    }
+    const buf = Buffer.from(await res.arrayBuffer())
+
+    // Save binary JPEG directly
+    const jpgPath = path.join(outDirT030a, `${item.name}.jpg`)
+    fs.writeFileSync(jpgPath, buf)
+
+    // Also view and screenshot in browser for PNG + color verification
+    const page = await context.newPage()
+    await page.goto(url, { waitUntil: 'load' })
+    const pngPath = path.join(outDirT030a, `${item.name}.png`)
+    await page.screenshot({ path: pngPath })
+    await verifyAndSampleColors(page, pngPath, `${item.name}.png`)
+    await page.close()
+  }
+
+  await context.close()
+  console.log('All 5 T-030a OG screenshots captured and verified successfully!')
+}
+
 async function run() {
   const onlyT014 = process.argv.includes('--t014')
   const onlyT013 = process.argv.includes('--t013')
   const onlyT030 = process.argv.includes('--t030')
+  const onlyT030a = process.argv.includes('--t030a')
 
   let serverProcess = null
   let mockApi = null
   const previewUrl = `${BASE_URL}/__preview`
-  const targetCheckUrl = onlyT030 ? `${BASE_URL}/` : previewUrl
+  const targetCheckUrl = (onlyT030 || onlyT030a) ? `${BASE_URL}/` : previewUrl
 
-  if (onlyT030 || (!onlyT013 && !onlyT014)) {
+  if (onlyT030 || onlyT030a || (!onlyT013 && !onlyT014)) {
     try {
       mockApi = await startMockApiServer(5199)
     }
@@ -598,7 +664,10 @@ async function run() {
       headless: true,
     })
 
-    if (onlyT030) {
+    if (onlyT030a) {
+      await captureT030aScreenshots(browser)
+    }
+    else if (onlyT030) {
       await captureT030Screenshots(browser)
     }
     else {
@@ -611,6 +680,7 @@ async function run() {
       }
 
       await captureT030Screenshots(browser)
+      await captureT030aScreenshots(browser)
     }
   }
   finally {

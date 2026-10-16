@@ -169,4 +169,57 @@ describe('Public SSR Route Integration Tests', { timeout: 60000 }, () => {
     const res = await fetch('/__preview')
     expect(res.status).toBe(404)
   })
+
+  it('GET /og/gold.jpg returns 200 image/jpeg under 200 KB', async () => {
+    const res = await fetch('/og/gold.jpg')
+    if (res.status !== 200) {
+      console.log('GET /og/gold.jpg STATUS:', res.status, await res.text())
+    }
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toBe('image/jpeg')
+    expect(res.headers.get('x-content-type-options')).toBe('nosniff')
+    expect(res.headers.get('cache-control')).toContain('public, max-age=86400')
+
+    const buf = await res.arrayBuffer()
+    expect(buf.byteLength).toBeGreaterThan(5000)
+    expect(buf.byteLength).toBeLessThan(200 * 1024)
+
+    // Check JPEG header FF D8
+    const bytes = new Uint8Array(buf)
+    expect(bytes[0]).toBe(0xFF)
+    expect(bytes[1]).toBe(0xD8)
+  })
+
+  it('GET /og/gold.jpg?v=v123 sets immutable cache header', async () => {
+    const res = await fetch('/og/gold.jpg?v=v123')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('cache-control')).toContain('immutable')
+  })
+
+  it('GET /og/not-found.jpg returns 404 with generic image body', async () => {
+    const res = await fetch('/og/not-found.jpg')
+    expect(res.status).toBe(404)
+    expect(res.headers.get('content-type')).toBe('image/jpeg')
+
+    const buf = await res.arrayBuffer()
+    expect(buf.byteLength).toBeGreaterThan(5000)
+    expect(buf.byteLength).toBeLessThan(200 * 1024)
+
+    const bytes = new Uint8Array(buf)
+    expect(bytes[0]).toBe(0xFF)
+    expect(bytes[1]).toBe(0xD8)
+  })
+
+  it('GET /og/gold.jpg ignores "to" parameter — bytes are identical', async () => {
+    const res1 = await fetch('/og/gold.jpg?to=Jasur')
+    const res2 = await fetch('/og/gold.jpg?to=Dilnoza')
+
+    expect(res1.status).toBe(200)
+    expect(res2.status).toBe(200)
+
+    const buf1 = Buffer.from(await res1.arrayBuffer())
+    const buf2 = Buffer.from(await res2.arrayBuffer())
+
+    expect(buf1.equals(buf2)).toBe(true)
+  })
 })

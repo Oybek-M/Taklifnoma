@@ -1,8 +1,16 @@
 <script setup lang="ts">
+const config = useRuntimeConfig()
+const siteUrl = (config.public?.siteUrl as string) || 'https://taklif.2007.uz'
+const defaultOg = `${siteUrl.replace(/\/+$/, '')}/og/default.jpg`
+
 useSeoMeta({
   title: 'Taklifnoma — elektron taklifnomalar',
   description: 'Toʻy va tantanalar uchun zamonaviy elektron taklifnomalar.',
   robots: 'noindex, nofollow',
+  ogImage: defaultOg,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageType: 'image/jpeg',
 })
 </script>
 
