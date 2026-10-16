@@ -15,7 +15,6 @@ cd "$REPO_ROOT"
 
 COMPOSE_FILE="deploy/docker-compose.prod.yml"
 ENV_FILE="deploy/.env.prod"
-PROJECT_NAME="taklifnoma"
 RESTORE_DB="taklifnoma_restore_test"
 
 if [ "$#" -ne 1 ]; then
@@ -40,19 +39,19 @@ echo ">>> [Restore Drill] Starting restore test for '$DUMP_FILE' into database '
 
 # 1. Recreate the isolated test database
 echo ">>> [Restore Drill] Recreating clean database '$RESTORE_DB'..."
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" -p "$PROJECT_NAME" exec -T db \
+docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" exec -T db \
   psql -U "$POSTGRES_USER" -d postgres -c "DROP DATABASE IF EXISTS ${RESTORE_DB};"
 
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" -p "$PROJECT_NAME" exec -T db \
+docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" exec -T db \
   psql -U "$POSTGRES_USER" -d postgres -c "CREATE DATABASE ${RESTORE_DB};"
 
 # 2. Restore dump into test database
 echo ">>> [Restore Drill] Restoring dump file into '$RESTORE_DB'..."
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" -p "$PROJECT_NAME" exec -T db \
+docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" exec -T db \
   pg_restore -U "$POSTGRES_USER" -d "$RESTORE_DB" --no-owner --no-privileges < "$DUMP_FILE" || true
 
 # 3. Analyze tables to update statistics
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" -p "$PROJECT_NAME" exec -T db \
+docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" exec -T db \
   psql -U "$POSTGRES_USER" -d "$RESTORE_DB" -c "ANALYZE;"
 
 # 4. Display table row counts
@@ -60,7 +59,7 @@ echo ""
 echo "============================================================"
 echo " Restore Drill Results: Row counts in '$RESTORE_DB'"
 echo "============================================================"
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" -p "$PROJECT_NAME" exec -T db \
+docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" exec -T db \
   psql -U "$POSTGRES_USER" -d "$RESTORE_DB" -c \
   "SELECT schemaname, relname AS table_name, n_live_tup AS estimated_rows FROM pg_stat_user_tables ORDER BY relname;"
 

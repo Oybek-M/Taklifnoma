@@ -59,8 +59,9 @@ Sertifikat fayllari `/etc/letsencrypt/live/taklif.2007.uz/fullchain.pem` va `pri
 Nginx kesh zonasini va sayt konfiguratsiyasini serverga o'rnating:
 
 ```bash
-# 1. Kesh konfiguratsiyasi (http {} ichiga kiradi)
+# 1. Kesh va xavfsizlik konfiguratsiyasi (conf.d ichiga kiradi)
 cp deploy/nginx/taklifnoma-cache.conf /etc/nginx/conf.d/taklifnoma-cache.conf
+cp deploy/nginx/taklifnoma-security-headers.conf /etc/nginx/conf.d/taklifnoma-security-headers.conf
 
 # 2. Sayt konfiguratsiyasi
 cp deploy/nginx/taklifnoma.conf /etc/nginx/sites-available/taklifnoma.conf
@@ -91,7 +92,7 @@ Skript quyidagi ketma-ketlikda ishlaydi:
 1. `git pull --ff-only` (eng so'nggi kodni oladi);
 2. `backup.sh` (mavjud bo'lsa zaxira nusxa oladi);
 3. Hozirgi image'larni `:prev` tegi bilan saqlaydi (nosozlik bo'lsa tezda orqaga qaytish uchun);
-4. `docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod -p taklifnoma build` orqali image'larni quradi;
+4. `docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod build` orqali image'larni quradi;
 5. `docker compose ... run --rm api --migrate` orqali PostgreSQL migratsiyalarini qo'llaydi va dastlabki rollar hamda super-admin foydalanuvchisini yaratadi;
 6. `docker compose ... up -d` orqali konteynerlarni fonda ishga tushiradi;
 7. `http://127.0.0.1:5310/health/ready` orqali API tayyor bo'lishini kutadi (60s gacha);
@@ -163,27 +164,11 @@ Bu skript tirik bazaga ziyon yetkazmasdan, alohida `taklifnoma_restore_test` tes
 - `ffmpeg` orqali yuklangan media transkod qilinganda, u tashqaridagi hech qaysi tarmoqqa murojaat qila olmaydi.
 - *Eslatma:* Agar keyinchalik Telegram orqali xabar yuborish (bot notifications) kerak bo'lsa, `api` servisi uchun tashqi tarmoq ruxsatini qayta ko'rib chiqish kerak bo'ladi.
 
-### 4.3 Media fayllarni berish (Nginx alias vs proxy)
+### 4.3 Media fayllarni berish (API orqali proxy)
 
-Standart holatda `deploy/nginx/taklifnoma.conf` fayli media fayllarni Docker volume papkasidan to'g'ridan-to'g'ri Nginx `alias` orqali tarqatadi:
-`/var/lib/docker/volumes/taklifnoma_taklifnoma_media/_data/`.
+`deploy/nginx/taklifnoma.conf` da `/media/` so'rovlari to'g'ridan-to'g'ri API (`http://127.0.0.1:5310`) ga proksi qilinadi.
 
-Volume yo'lini aniqlash:
-```bash
-docker volume inspect taklifnoma_taklifnoma_media --format '{{ .Mountpoint }}'
-```
-
-Agar `/var/lib/docker/volumes` papkasining huquqlari sababli Nginx `403 Forbidden` bersa:
-```bash
-# Volume papkasiga www-data o'qish huquqini berish:
-chmod 755 /var/lib/docker/volumes/taklifnoma_taklifnoma_media/_data
-```
-Yoki `deploy/nginx/taklifnoma.conf` da `location /media/` blokini API'ga proxy qilishga almashtiring:
-```nginx
-location /media/ {
-    proxy_pass http://127.0.0.1:5310;
-}
-```
+Chunki Docker'ning `/var/lib/docker/volumes` papkalari xavfsizlik nuqtai nazaridan qat'iy `710`/`700` huquqlarida turadi va API allaqachon Range (206 Partial Content), `immutable` hamda `nosniff` sarlavhalarini to'liq qo'llab-quvvatlaydi. Media fayllar uchun Nginx kesh o'rnatilmagan (brauzerning o'zi `immutable` keshlaydi).
 
 ### 4.4 Konteyner loglarini ko'rish
 
@@ -191,11 +176,11 @@ Muammo yuzaga kelganda loglarni tekshirish:
 
 ```bash
 # API loglari
-docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod -p taklifnoma logs -f api
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod logs -f api
 
 # Baza loglari
-docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod -p taklifnoma logs -f db
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod logs -f db
 
 # Public ilova loglari
-docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod -p taklifnoma logs -f public
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod logs -f public
 ```

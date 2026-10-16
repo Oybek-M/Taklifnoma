@@ -14,7 +14,6 @@ cd "$REPO_ROOT"
 
 COMPOSE_FILE="deploy/docker-compose.prod.yml"
 ENV_FILE="deploy/.env.prod"
-PROJECT_NAME="taklifnoma"
 
 if [ ! -f "$ENV_FILE" ]; then
   echo "Error: $ENV_FILE does not exist. Copy deploy/.env.prod.example to $ENV_FILE and fill in secrets." >&2
@@ -29,7 +28,7 @@ if [ "${1:-}" = "--rollback" ]; then
   docker tag taklifnoma-api:prev taklifnoma-api:latest 2>/dev/null || { echo "Error: taklifnoma-api:prev not found" >&2; exit 1; }
   docker tag taklifnoma-public:prev taklifnoma-public:latest 2>/dev/null || { echo "Error: taklifnoma-public:prev not found" >&2; exit 1; }
 
-  docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" -p "$PROJECT_NAME" up -d
+  docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d
   echo ">>> [Rollback] Containers restarted with previous images."
 
   echo ">>> [Rollback] Reloading Nginx..."
@@ -57,15 +56,15 @@ docker tag taklifnoma-public:latest taklifnoma-public:prev 2>/dev/null || true
 
 # 4. Build containers
 echo ">>> [4/8] Building Docker images..."
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" -p "$PROJECT_NAME" build
+docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" build
 
 # 5. Apply database migrations
 echo ">>> [5/8] Running database migrations..."
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" -p "$PROJECT_NAME" run --rm api --migrate
+docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" run --rm api --migrate
 
 # 6. Start / restart services
 echo ">>> [6/8] Starting services..."
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" -p "$PROJECT_NAME" up -d
+docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d
 
 # 7. Health check polling (up to 60s)
 echo ">>> [7/8] Waiting for API readiness check (/health/ready)..."
@@ -82,7 +81,7 @@ done
 
 if [ "$READY" -ne 1 ]; then
   echo "Error: API failed to become ready within 60 seconds." >&2
-  echo "Check logs with: docker compose -f $COMPOSE_FILE --env-file $ENV_FILE -p $PROJECT_NAME logs api" >&2
+  echo "Check logs with: docker compose -f $COMPOSE_FILE --env-file $ENV_FILE logs api" >&2
   exit 1
 fi
 

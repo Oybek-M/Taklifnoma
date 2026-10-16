@@ -15,7 +15,6 @@ cd "$REPO_ROOT"
 
 COMPOSE_FILE="deploy/docker-compose.prod.yml"
 ENV_FILE="deploy/.env.prod"
-PROJECT_NAME="taklifnoma"
 BACKUP_DIR="/var/backups/taklifnoma"
 TIMESTAMP="$(date +'%Y%m%d-%H%M')"
 
@@ -37,13 +36,13 @@ echo ">>> [Backup] Starting backup at $(date)..."
 
 # 1. Dump database using pg_dump custom format (-Fc)
 echo ">>> [Backup] Dumping database $POSTGRES_DB to $DB_DUMP_FILE..."
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" -p "$PROJECT_NAME" exec -T db \
+docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" exec -T db \
   pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB" > "$DB_DUMP_FILE"
 
 # 2. Archive media volume using throwaway alpine container
 echo ">>> [Backup] Archiving media volume to $MEDIA_TAR_FILE..."
 docker run --rm \
-  -v "${PROJECT_NAME}_taklifnoma_media":/media:ro \
+  -v "taklifnoma_taklifnoma_media":/media:ro \
   -v "$BACKUP_DIR":/backup \
   alpine tar -czf "/backup/media-${TIMESTAMP}.tar.gz" -C /media .
 
