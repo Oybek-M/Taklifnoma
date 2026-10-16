@@ -191,13 +191,23 @@ public class AudioIngestService : IAudioIngestService
         }
     }
 
+    private string GetFfmpegPath() =>
+        !string.IsNullOrWhiteSpace(_mediaOptions.FfmpegPath)
+            ? _mediaOptions.FfmpegPath
+            : FfmpegLocator.FfmpegPath;
+
+    private string GetFfprobePath() =>
+        !string.IsNullOrWhiteSpace(_mediaOptions.FfprobePath)
+            ? _mediaOptions.FfprobePath
+            : FfmpegLocator.FfprobePath;
+
     private async Task<(bool IsValidAudio, double DurationSeconds)?> ProbeAudioAsync(string filePath, CancellationToken ct)
     {
         try
         {
             var psi = new ProcessStartInfo
             {
-                FileName = FfmpegLocator.FfprobePath,
+                FileName = GetFfprobePath(),
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,
@@ -218,17 +228,35 @@ public class AudioIngestService : IAudioIngestService
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(15));
 
-            var stdoutTask = process.StandardOutput.ReadToEndAsync(cts.Token);
-            await process.WaitForExitAsync(cts.Token);
+            var stdoutTask = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
+            var stderrTask = process.StandardError.ReadToEndAsync(CancellationToken.None);
 
-            if (process.ExitCode != 0)
+            try
             {
-                _logger.LogWarning("ffprobe exited with code {ExitCode}", process.ExitCode);
+                await process.WaitForExitAsync(cts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                try
+                {
+                    process.Kill(entireProcessTree: true);
+                }
+                catch { }
+
+                _logger.LogWarning("ffprobe process killed due to timeout or cancellation");
                 return null;
             }
 
-            var outputJson = await stdoutTask;
-            var doc = JsonNode.Parse(outputJson);
+            var stdout = await stdoutTask;
+            var stderr = await stderrTask;
+
+            if (process.ExitCode != 0)
+            {
+                _logger.LogWarning("ffprobe exited with code {ExitCode}: {Stderr}", process.ExitCode, stderr);
+                return null;
+            }
+
+            var doc = JsonNode.Parse(stdout);
             if (doc == null)
             {
                 return null;
@@ -293,7 +321,7 @@ public class AudioIngestService : IAudioIngestService
             // In production the container has no outbound network.
             var psi = new ProcessStartInfo
             {
-                FileName = FfmpegLocator.FfmpegPath,
+                FileName = GetFfmpegPath(),
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,
@@ -326,6 +354,9 @@ public class AudioIngestService : IAudioIngestService
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(TranscodeTimeoutSeconds));
 
+            var stdoutTask = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
+            var stderrTask = process.StandardError.ReadToEndAsync(CancellationToken.None);
+
             try
             {
                 await process.WaitForExitAsync(cts.Token);
@@ -342,9 +373,11 @@ public class AudioIngestService : IAudioIngestService
                 return false;
             }
 
+            var stdout = await stdoutTask;
+            var stderr = await stderrTask;
+
             if (process.ExitCode != 0)
             {
-                var stderr = await process.StandardError.ReadToEndAsync(CancellationToken.None);
                 _logger.LogWarning("ffmpeg exited with code {ExitCode}: {Stderr}", process.ExitCode, stderr);
                 return false;
             }

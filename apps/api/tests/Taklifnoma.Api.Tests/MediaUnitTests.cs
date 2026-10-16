@@ -1,5 +1,6 @@
 #pragma warning disable xUnit1051
 
+using System.Diagnostics;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Taklifnoma.Application.Media;
@@ -138,5 +139,98 @@ public class MediaUnitTests : IDisposable
         // DeleteAsync removes the file
         await _blobStore.DeleteAsync(key);
         Assert.False(_blobStore.Exists(key));
+    }
+
+    [Fact]
+    public void MediaOptions_CustomFfmpegAndFfprobePaths_ArePreserved()
+    {
+        var options = new MediaOptions
+        {
+            FfmpegPath = "/custom/bin/ffmpeg",
+            FfprobePath = "/custom/bin/ffprobe"
+        };
+
+        Assert.Equal("/custom/bin/ffmpeg", options.FfmpegPath);
+        Assert.Equal("/custom/bin/ffprobe", options.FfprobePath);
+    }
+
+    [Fact]
+    public async Task ProcessPipe_ConcurrentRead_LargeStderr_DoesNotDeadlock()
+    {
+        var isWindows = OperatingSystem.IsWindows();
+        var fileName = isWindows ? "cmd.exe" : "/bin/sh";
+        var args = isWindows
+            ? "/c for /L %i in (1,1,2000) do @echo LargeStderrBlockNumber_%i_TestingProcessBufferDeadlockPrevention 1>&2"
+            : "-c 'for i in $(seq 1 2000); do echo \"LargeStderrBlockNumber_$i_TestingProcessBufferDeadlockPrevention\" >&2; done'";
+
+        var psi = new ProcessStartInfo
+        {
+            FileName = fileName,
+            Arguments = args,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+
+        using var process = new Process { StartInfo = psi };
+        process.Start();
+
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+
+        var stdoutTask = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
+        var stderrTask = process.StandardError.ReadToEndAsync(CancellationToken.None);
+
+        await process.WaitForExitAsync(cts.Token);
+        var stdout = await stdoutTask;
+        var stderr = await stderrTask;
+
+        Assert.True(stderr.Length > 10000, $"Expected >10KB stderr, got {stderr.Length} chars");
+    }
+
+    [Fact]
+    public async Task ProcessPipe_Timeout_KillsProcessTree()
+    {
+        var isWindows = OperatingSystem.IsWindows();
+        var fileName = isWindows ? "cmd.exe" : "/bin/sh";
+        var args = isWindows
+            ? "/c ping -n 30 127.0.0.1 > nul"
+            : "-c 'sleep 30'";
+
+        var psi = new ProcessStartInfo
+        {
+            FileName = fileName,
+            Arguments = args,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+
+        using var process = new Process { StartInfo = psi };
+        process.Start();
+
+        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(250));
+
+        var stdoutTask = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
+        var stderrTask = process.StandardError.ReadToEndAsync(CancellationToken.None);
+
+        var wasKilled = false;
+        try
+        {
+            await process.WaitForExitAsync(cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            try
+            {
+                process.Kill(entireProcessTree: true);
+                wasKilled = true;
+            }
+            catch { }
+        }
+
+        Assert.True(wasKilled);
+        Assert.True(process.HasExited);
     }
 }
