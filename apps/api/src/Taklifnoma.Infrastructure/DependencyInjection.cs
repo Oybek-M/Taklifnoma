@@ -1,8 +1,18 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
+using Taklifnoma.Application.Common;
+using Taklifnoma.Domain;
+using Taklifnoma.Infrastructure.Identity;
 using Taklifnoma.Infrastructure.Persistence;
+using Taklifnoma.Infrastructure.Services;
 
 namespace Taklifnoma.Infrastructure;
 
@@ -20,6 +30,9 @@ public static class DependencyInjection
 
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<EntityStampInterceptor>();
+        services.AddHttpContextAccessor();
+        services.AddScoped<IAuditService, AuditService>();
+        services.AddScoped<IdentitySeeder>();
 
         services.AddDbContext<AppDbContext>((provider, options) => options
             .UseNpgsql(connectionString)
@@ -28,6 +41,88 @@ public static class DependencyInjection
 
         services.AddHealthChecks()
             .AddDbContextCheck<AppDbContext>(name: "database", tags: [ReadyTag]);
+
+        // ASP.NET Core Identity configuration
+        services.AddIdentityCore<AppUser>(options =>
+        {
+            // Password policy: minimum 10 characters, at least 1 letter and 1 digit.
+            // Other character classes are not required.
+            options.Password.RequiredLength = 10;
+            options.Password.RequireDigit = true;
+            options.Password.RequireLowercase = false;
+            options.Password.RequireUppercase = false;
+            options.Password.RequireNonAlphanumeric = false;
+            options.Password.RequiredUniqueChars = 1;
+
+            // Lockout: 5 failed attempts -> 15 minutes, also enabled for new users.
+            options.Lockout.AllowedForNewUsers = true;
+            options.Lockout.MaxFailedAccessAttempts = 5;
+            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+
+            // User: unique email required for this MVP
+            options.User.RequireUniqueEmail = true;
+        })
+        .AddRoles<IdentityRole<Guid>>()
+        .AddEntityFrameworkStores<AppDbContext>()
+        .AddSignInManager()
+        .AddDefaultTokenProviders()
+        .AddPasswordValidator<RequireLetterPasswordValidator>();
+
+        // Cookie authentication configuration
+        services.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme = IdentityConstants.ApplicationScheme;
+            options.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
+            options.DefaultSignInScheme = IdentityConstants.ApplicationScheme;
+        })
+        .AddCookie(IdentityConstants.ApplicationScheme);
+
+        services.AddOptions<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme)
+            .Configure<IWebHostEnvironment>((options, env) =>
+            {
+                var isDev = env.IsDevelopment();
+                options.Cookie.Name = isDev ? "tk_auth" : "__Host-tk";
+                options.Cookie.SecurePolicy = isDev ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.Cookie.Path = "/";
+                options.Cookie.Domain = null;
+                options.SlidingExpiration = true;
+                options.ExpireTimeSpan = TimeSpan.FromDays(14);
+
+                // No redirects: return 401/403 with ProblemDetails JSON
+                options.Events.OnRedirectToLogin = context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return context.Response.WriteAsJsonAsync(new ProblemDetails
+                    {
+                        Status = StatusCodes.Status401Unauthorized,
+                        Title = "Unauthorized",
+                        Detail = "Authentication is required to access this resource."
+                    }, options: null, contentType: "application/problem+json");
+                };
+
+                options.Events.OnRedirectToAccessDenied = context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return context.Response.WriteAsJsonAsync(new ProblemDetails
+                    {
+                        Status = StatusCodes.Status403Forbidden,
+                        Title = "Forbidden",
+                        Detail = "You do not have permission to access this resource."
+                    }, options: null, contentType: "application/problem+json");
+                };
+
+                options.Events.OnRedirectToLogout = _ => Task.CompletedTask;
+                options.Events.OnRedirectToReturnUrl = _ => Task.CompletedTask;
+            });
+
+        // Authorization policies: RequireSuperAdmin and RequireAdmin
+        services.AddAuthorization(options =>
+        {
+            options.AddPolicy("RequireSuperAdmin", policy => policy.RequireRole(AppRoles.SuperAdmin));
+            options.AddPolicy("RequireAdmin", policy => policy.RequireRole(AppRoles.SuperAdmin, AppRoles.Admin));
+        });
 
         return services;
     }
