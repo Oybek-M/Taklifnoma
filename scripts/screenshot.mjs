@@ -459,14 +459,6 @@ async function startMockApiServer(port = 5199) {
       else if (slug === 'cyrillic') {
         doc.defaultLocale = 'uz-Cyrl'
         doc.locales = ['uz-Cyrl', 'uz-Latn']
-        doc.couple = {
-          bride: { firstName: 'Лайло', lastName: 'Каримова' },
-          groom: { firstName: 'Анвар', lastName: 'Раҳимов' },
-        }
-        if (doc.event?.parts?.[0]) {
-          doc.event.parts[0].title = { 'uz-Cyrl': 'Наҳор оши' }
-          doc.event.parts[0].venue = { name: 'Мумтоз тўйхонаси', address: 'Тошкент шаҳри' }
-        }
       }
 
       res.writeHead(200, {

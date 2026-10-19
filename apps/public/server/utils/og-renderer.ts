@@ -10,6 +10,7 @@ import {
   ORNAMENTS,
   PRESETS,
   resolveText,
+  suggestOkinaFix,
 } from '@taklifnoma/kit/og'
 
 let fontsRegistered = false
@@ -51,12 +52,13 @@ export function registerFonts(): void {
     const fontDir = path.join(fontsDir, font.id)
     if (!fs.existsSync(fontDir)) continue
 
-    for (const weight of font.weights) {
-      for (const subset of FONT_SUBSETS) {
+    for (const subset of FONT_SUBSETS) {
+      const alias = `${font.family} ${subset}`
+      for (const weight of font.weights) {
         const file = path.join(fontDir, `${weight}-${subset}.woff2`)
         if (fs.existsSync(file)) {
           try {
-            GlobalFonts.registerFromPath(file, font.family)
+            GlobalFonts.registerFromPath(file, alias)
           }
           catch {
             // Ignore individual subset registration errors
@@ -67,6 +69,11 @@ export function registerFonts(): void {
   }
 
   fontsRegistered = true
+}
+
+export function getFontFallbackList(family: string, fallback: string): string {
+  const list = FONT_SUBSETS.map(s => `"${family} ${s}"`).join(', ')
+  return `${list}, ${fallback}`
 }
 
 // In-memory LRU cache for 50 entries (Spec §1.6)
@@ -118,6 +125,57 @@ export interface RenderOgOptions {
   generic?: boolean
 }
 
+export const EVENT_KIND_LABELS: Record<string, Record<Locale, string>> = {
+  wedding: {
+    'uz-Latn': 'Nikoh toʻyi',
+    'uz-Cyrl': 'Никоҳ тўйи',
+    'ru': 'Свадьба',
+    'en': 'Wedding',
+  },
+  fotiha: {
+    'uz-Latn': 'Fotiha toʻyi',
+    'uz-Cyrl': 'Фотиҳа тўйи',
+    'ru': 'Помолвка',
+    'en': 'Engagement',
+  },
+  beshik_tuy: {
+    'uz-Latn': 'Beshik toʻyi',
+    'uz-Cyrl': 'Бешик тўйи',
+    'ru': 'Бешик туй',
+    'en': 'Cradle ceremony',
+  },
+  sunnat_tuy: {
+    'uz-Latn': 'Sunnat toʻyi',
+    'uz-Cyrl': 'Суннат тўйи',
+    'ru': 'Суннат туй',
+    'en': 'Circumcision celebration',
+  },
+  muchal: {
+    'uz-Latn': 'Muchal toʻyi',
+    'uz-Cyrl': 'Мучал тўйи',
+    'ru': 'Мучал туй',
+    'en': 'Jubilee celebration',
+  },
+  yubiley: {
+    'uz-Latn': 'Yubiley',
+    'uz-Cyrl': 'Юбилей',
+    'ru': 'Юбилей',
+    'en': 'Jubilee',
+  },
+  birthday: {
+    'uz-Latn': 'Tugʻilgan kun',
+    'uz-Cyrl': 'Туғилган кун',
+    'ru': 'День рождения',
+    'en': 'Birthday',
+  },
+  custom: {
+    'uz-Latn': 'Taklifnoma',
+    'uz-Cyrl': 'Таклифнома',
+    'ru': 'Приглашение',
+    'en': 'Invitation',
+  },
+}
+
 export async function renderOgImage(
   snapshot?: { doc?: InvitationDocument } | null,
   options?: RenderOgOptions,
@@ -139,10 +197,14 @@ export async function renderOgImage(
   }
 
   const displayFontId = doc?.theme?.fonts?.display || preset.theme.fonts.display
-  const displayFont = getFont(displayFontId)?.family || 'serif'
+  const displayFontEntry = getFont(displayFontId) || FONT_REGISTRY[0]!
+  const displayWeight = Math.max(...displayFontEntry.weights)
+  const displayFallback = getFontFallbackList(displayFontEntry.family, displayFontEntry.fallback)
 
   const bodyFontId = doc?.theme?.fonts?.body || preset.theme.fonts.body
-  const bodyFont = getFont(bodyFontId)?.family || 'sans-serif'
+  const bodyFontEntry = getFont(bodyFontId) || FONT_REGISTRY[4]!
+  const bodyWeight = Math.max(...bodyFontEntry.weights)
+  const bodyFallback = getFontFallbackList(bodyFontEntry.family, bodyFontEntry.fallback)
 
   const canvas = createCanvas(1200, 630)
   const ctx = canvas.getContext('2d')
@@ -180,7 +242,7 @@ export async function renderOgImage(
 
   if (isGeneric) {
     // Brand title
-    ctx.font = `bold 76px "${displayFont}", serif`
+    ctx.font = `${displayWeight} 76px ${displayFallback}`
     ctx.fillStyle = colors.text
     ctx.fillText('Taklifnoma', 600, 260)
 
@@ -188,7 +250,7 @@ export async function renderOgImage(
     drawDivider(ctx, 600, 335, colors.primary)
 
     // Subtitle
-    ctx.font = `500 28px "${bodyFont}", sans-serif`
+    ctx.font = `400 28px ${bodyFallback}`
     ctx.fillStyle = colors.muted
     ctx.fillText('Elektron taklifnomalar', 600, 400)
 
@@ -198,34 +260,17 @@ export async function renderOgImage(
   // --- Dynamic invitation content ---
   const locale: Locale = (doc.defaultLocale as Locale) || 'uz-Latn'
 
-  // 1. Event badge from hero or doc title (never guest/group name)
-  let eventTypeLabel = ''
-  const heroSection = doc.sections.find(s => s.type === 'hero')
-  if (heroSection?.props && typeof heroSection.props === 'object' && 'badge' in heroSection.props) {
-    eventTypeLabel = resolveText((heroSection.props as { badge?: Parameters<typeof resolveText>[0] }).badge, { doc, locale })
-  }
-  if (!eventTypeLabel && doc.event.title) {
-    eventTypeLabel = resolveText(doc.event.title, { doc, locale })
-  }
-  if (!eventTypeLabel) {
-    eventTypeLabel = 'TAKLIFNOMA'
-  }
-  eventTypeLabel = eventTypeLabel.toUpperCase()
-
-  ctx.font = `600 24px "${bodyFont}", sans-serif`
-  ctx.fillStyle = colors.primary
-  ctx.fillText(eventTypeLabel, 600, 160)
-
-  // 2. Names (Couple, celebrant, or Host)
+  // 1. Names (Main line: couple "A & B", celebrant, or host)
   let names: string
   const groom = doc.event.people.find(p => p.role === 'groom')
   const bride = doc.event.people.find(p => p.role === 'bride')
   const firstPerson = doc.event.people[0]
   const firstHost = doc.event.hosts?.[0]
+
   if (groom && bride) {
     const p1 = resolveText(groom.name, { doc, locale })
     const p2 = resolveText(bride.name, { doc, locale })
-    names = p1 && p2 ? `${p1} va ${p2}` : (p1 || p2)
+    names = p1 && p2 ? `${p1} & ${p2}` : (p1 || p2)
   }
   else if (firstPerson) {
     names = resolveText(firstPerson.name, { doc, locale })
@@ -236,14 +281,41 @@ export async function renderOgImage(
   else {
     names = resolveText(doc.event.title, { doc, locale })
   }
+  names = suggestOkinaFix(names)
 
-  // Auto font-size clamp for long names
+  // 2. Top label (Event type in small caps, never guest name, never duplicates main line)
+  let eventTypeLabel = ''
+  const heroSection = doc.sections.find(s => s.type === 'hero')
+  if (heroSection?.props && typeof heroSection.props === 'object' && 'badge' in heroSection.props) {
+    eventTypeLabel = resolveText((heroSection.props as { badge?: Parameters<typeof resolveText>[0] }).badge, { doc, locale })
+  }
+  const kindLabels = doc.kind ? EVENT_KIND_LABELS[doc.kind] : undefined
+  const localizedKind = kindLabels ? kindLabels[locale] : undefined
+  if (!eventTypeLabel && localizedKind) {
+    eventTypeLabel = localizedKind
+  }
+  if (!eventTypeLabel) {
+    const firstPart = doc.event.parts?.[0]
+    if (firstPart?.label) {
+      eventTypeLabel = resolveText(firstPart.label, { doc, locale })
+    }
+  }
+  if (!eventTypeLabel || eventTypeLabel.trim().toLowerCase() === names.trim().toLowerCase()) {
+    eventTypeLabel = localizedKind || 'TAKLIFNOMA'
+  }
+  eventTypeLabel = suggestOkinaFix(eventTypeLabel.toUpperCase())
+
+  ctx.font = `${bodyWeight} 24px ${bodyFallback}`
+  ctx.fillStyle = colors.primary
+  ctx.fillText(eventTypeLabel, 600, 160)
+
+  // Draw main line (Names) with auto font-size clamp
   let fontSize = 68
-  ctx.font = `bold ${fontSize}px "${displayFont}", serif`
+  ctx.font = `${displayWeight} ${fontSize}px ${displayFallback}`
   let measured = ctx.measureText(names).width
   while (measured > 1000 && fontSize > 36) {
     fontSize -= 4
-    ctx.font = `bold ${fontSize}px "${displayFont}", serif`
+    ctx.font = `${displayWeight} ${fontSize}px ${displayFallback}`
     measured = ctx.measureText(names).width
   }
   ctx.fillStyle = colors.text
@@ -273,10 +345,10 @@ export async function renderOgImage(
   const firstPart = doc.event.parts?.[0]
   let dateText = ''
   if (firstPart?.start) {
-    dateText = formatDate(firstPart.start, locale)
+    dateText = suggestOkinaFix(formatDate(firstPart.start, locale))
   }
   if (dateText) {
-    ctx.font = `600 32px "${bodyFont}", sans-serif`
+    ctx.font = `${bodyWeight} 32px ${bodyFallback}`
     ctx.fillStyle = colors.text
     ctx.fillText(dateText, 600, 410)
   }
@@ -284,16 +356,10 @@ export async function renderOgImage(
   // 5. Venue name of first visible part
   let venueText = ''
   if (firstPart?.venue?.name) {
-    venueText = resolveText(firstPart.venue.name, { doc, locale })
-    if (firstPart.venue.address) {
-      const address = resolveText(firstPart.venue.address, { doc, locale })
-      if (address && !venueText.includes(address)) {
-        venueText = `${venueText}, ${address}`
-      }
-    }
+    venueText = suggestOkinaFix(resolveText(firstPart.venue.name, { doc, locale }))
   }
   if (venueText) {
-    ctx.font = `500 24px "${bodyFont}", sans-serif`
+    ctx.font = `400 24px ${bodyFallback}`
     ctx.fillStyle = colors.muted
     ctx.fillText(venueText, 600, 465)
   }

@@ -1,11 +1,16 @@
+import * as fs from 'node:fs'
+import * as path from 'node:path'
 import { createHash } from 'node:crypto'
 import { createCanvas } from '@napi-rs/canvas'
 import type { InvitationDocument } from '@taklifnoma/kit'
+import { FONT_REGISTRY, FONT_SUBSETS } from '@taklifnoma/kit/og'
+import * as fontkit from 'fontkit'
 import { describe, expect, it } from 'vitest'
 import fullDocJson from '../../../packages/kit/test/golden/v1-full.json' with { type: 'json' }
 import {
   clearOgCache,
   getCachedOgImage,
+  getFontFallbackList,
   registerFonts,
   renderOgImage,
   setCachedOgImage,
@@ -64,36 +69,71 @@ describe('OG Image Renderer and Glyph Verification', () => {
     expect(hash1).toBe(hash2)
   })
 
-  it('glyph test: renders "Toʻy", "Gʻayrat", "Ўғил", "Ёшлар" with genuine glyph advances and no .notdef tofu', () => {
-    registerFonts()
-    const canvas = createCanvas(800, 400)
-    const ctx = canvas.getContext('2d')
-    ctx.font = 'bold 48px "Cormorant Garamond", serif'
+  describe('Glyph verification across all 7 fonts (Spec §2)', () => {
+    const TEST_WORDS = ['Toʻy', 'Gʻayrat', 'Ўғил', 'Ёшлар']
+    const fontsDir = fs.existsSync(path.resolve(process.cwd(), 'public/fonts'))
+      ? path.resolve(process.cwd(), 'public/fonts')
+      : path.resolve(process.cwd(), 'apps/public/public/fonts')
 
-    // 1. Okina test: "Toʻ" vs "To"
-    const widthTo = ctx.measureText('To').width
-    const widthToOkina = ctx.measureText('To\u02BB').width
-    const widthToy = ctx.measureText('To\u02BBy').width
+    for (const font of FONT_REGISTRY) {
+      it(`${font.id}: has glyphs for all test words in registered subsets (fontkit)`, () => {
+        const maxWeight = Math.max(...font.weights)
+        const fkFonts = FONT_SUBSETS.map((subset) => {
+          const file = path.join(fontsDir, font.id, `${maxWeight}-${subset}.woff2`)
+          return fontkit.create(fs.readFileSync(file)) as unknown as {
+            hasGlyphForCodePoint: (cp: number) => boolean
+          }
+        })
 
-    expect(widthToOkina).toBeGreaterThan(widthTo + 4)
-    expect(widthToy).toBeGreaterThan(widthToOkina + 4)
+        for (const word of TEST_WORDS) {
+          for (const char of word) {
+            const cp = char.codePointAt(0)!
+            const hasGlyph = fkFonts.some(f => f.hasGlyphForCodePoint(cp))
+            expect(hasGlyph, `Font ${font.id} missing glyph for '${char}' (U+${cp.toString(16)})`).toBe(true)
+          }
+        }
+      })
 
-    // 2. Okina test: "Gʻ" vs "G"
-    const widthG = ctx.measureText('G').width
-    const widthGOkina = ctx.measureText('G\u02BB').width
-    expect(widthGOkina).toBeGreaterThan(widthG + 4)
+      it(`${font.id}: renders "Ўғил" with distinct pixels from .notdef (U+FFFF)`, () => {
+        registerFonts()
+        const maxWeight = Math.max(...font.weights)
+        const fallbackList = getFontFallbackList(font.family, font.fallback)
+        const fontSpec = `${maxWeight} 48px ${fallbackList}`
 
-    // 3. Cyrillic test: "Ўғил" and "Ёшлар" have non-zero positive advances
-    const widthUgil = ctx.measureText('Ўғил').width
-    const widthYoshlar = ctx.measureText('Ёшлар').width
+        // 1. Render "Ўғил"
+        const canvas1 = createCanvas(200, 100)
+        const ctx1 = canvas1.getContext('2d')
+        ctx1.fillStyle = '#ffffff'
+        ctx1.fillRect(0, 0, 200, 100)
+        ctx1.font = fontSpec
+        ctx1.fillStyle = '#000000'
+        ctx1.fillText('Ўғил', 20, 60)
 
-    expect(widthUgil).toBeGreaterThan(40)
-    expect(widthYoshlar).toBeGreaterThan(50)
+        // 2. Render U+FFFF (.notdef)
+        const canvas2 = createCanvas(200, 100)
+        const ctx2 = canvas2.getContext('2d')
+        ctx2.fillStyle = '#ffffff'
+        ctx2.fillRect(0, 0, 200, 100)
+        ctx2.font = fontSpec
+        ctx2.fillStyle = '#000000'
+        ctx2.fillText('\uFFFF', 20, 60)
 
-    // Compare against known missing codepoint width if tofu box
-    // A missing tofu box typically has fixed advance or 0.
-    // Ensure distinct characters have proportional widths:
-    expect(widthYoshlar).toBeGreaterThan(widthUgil)
+        // 3. Pixel comparison of first character box (20, 10) to (80, 80)
+        const data1 = ctx1.getImageData(20, 10, 60, 70).data
+        const data2 = ctx2.getImageData(20, 10, 60, 70).data
+
+        let diffCount = 0
+        for (let i = 0; i < data1.length; i += 4) {
+          if (Math.abs(data1[i] - data2[i]) > 20) {
+            diffCount++
+          }
+        }
+
+        // Tofu would be identical or virtually identical to .notdef box.
+        // A genuine "Ў" glyph differs from .notdef across many pixels.
+        expect(diffCount, `Font ${font.id} produced .notdef tofu for "Ўғил"`).toBeGreaterThan(30)
+      })
+    }
   })
 
   it('manages LRU memory cache with 50 entries max', () => {
